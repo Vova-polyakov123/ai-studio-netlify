@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-    // CORS для VK Mini Apps
+    // Разрешаем CORS для VK Mini Apps
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -30,7 +30,13 @@ export default async function handler(req, res) {
                 max_tokens: 1000
             })
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`KodikRouter error ${response.status}: ${errorText}`);
+            throw new Error(`HTTP ${response.status}`);
+        }
+
         const data = await response.json();
         const text = data.choices?.[0]?.message?.content;
         if (!text) throw new Error('Empty response');
