@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-    <title>AI Контент Студия PRO — через KodikRouter</title>
+    <title>AI Контент Студия PRO</title>
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
     <style>
         * {
@@ -835,7 +835,6 @@
                     return data.text;
                 } catch (e) {
                     console.error('API error:', e);
-                    // Никакой локальной генерации! Только ошибка.
                     throw new Error(`❌ Ошибка подключения к AI. Проверьте, что API-ключ на Vercel установлен и серверная функция работает. Детали: ${e.message}`);
                 }
             }
@@ -918,7 +917,6 @@
                 } catch (e) {
                     resDiv.innerText = e.message;
                     showToast(e.message, true);
-                    // Возвращаем бонус, так как генерация не удалась
                     bonusGenerations++;
                     await saveAllData();
                     updateBonusDisplay();
@@ -988,7 +986,6 @@
                 finally { btn.disabled = false; btn.innerText = "✨ Сгенерировать текст"; isGeneratingPost = false; }
             }
 
-            // Отрисовка истории и прочее (без изменений)
             function renderHistory() { let c = document.getElementById("historyList"); if (!c) return; if (!historyArr.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; historyArr.forEach((h, i) => { html += `<div class="history-item" data-idx="${i}"><div>❓ ${escapeHtml(h.question.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.answer.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('#historyList .history-item').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.idx; if (historyArr[idx]) { document.getElementById("input").value = historyArr[idx].question; document.getElementById("result").textContent = historyArr[idx].answer; showToast("📋 Загружено"); } }); }); }
             function renderFollowHistory() { let c = document.getElementById("followHistoryList"); if (!c) return; if (!followHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; followHistory.forEach((h, i) => { html += `<div class="history-item" data-follow-idx="${i}"><div>📌 ${escapeHtml(h.input.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('[data-follow-idx]').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.followIdx; if (followHistory[idx]) document.getElementById("followResult").textContent = followHistory[idx].result; }); }); }
             function renderPlanHistory() { let c = document.getElementById("planHistoryList"); if (!c) return; if (!planHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; planHistory.forEach((h, i) => { html += `<div class="history-item" data-plan-idx="${i}"><div>📅 ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('[data-plan-idx]').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.planIdx; if (planHistory[idx]) document.getElementById("planResult").textContent = planHistory[idx].result; }); }); }
@@ -1006,7 +1003,6 @@
             function resetReviewModal() { document.getElementById("reviewName").value = ""; document.getElementById("reviewText").value = ""; currentStar = 0; renderStars(); document.getElementById("reviewNameCounter").innerText = "0/50"; document.getElementById("reviewTextCounter").innerText = "0/500"; reviewModalDirty = false; }
             function closeReviewModal() { document.getElementById("reviewModal").style.display = "none"; document.body.classList.remove("modal-open"); resetReviewModal(); }
 
-            // Обработчики событий
             document.getElementById("acceptTermsBtn")?.addEventListener("click", acceptTerms);
             document.getElementById("showTermsLink")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("📜 Пользовательское соглашение", getTermsText()); });
             document.getElementById("showPolicyLink")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("🔒 Политика конфиденциальности", getPrivacyText()); });
