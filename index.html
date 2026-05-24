@@ -4,9 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-    <title>AI Контент Студия</title>
+    <title>AI Контент Студия PRO — KodikRouter + Vercel</title>
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/@vkontakte/vkui@6/dist/css/vkui.css" />
     <style>
         * {
             margin: 0;
@@ -16,14 +15,12 @@
 
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            background: var(--background_page, #f0f2f5);
+            background: #f0f2f5;
             padding-bottom: 30px;
-            transition: background 0.2s ease;
         }
 
-        .vkui--dark body {
-            background: var(--vkui--color_background_secondary, #19191a);
-            color: var(--vkui--color_text_primary, #e1e3e6);
+        body.modal-open {
+            overflow: hidden;
         }
 
         .onboard {
@@ -31,7 +28,7 @@
             inset: 0;
             background: linear-gradient(145deg, #0a0c1a, #03050b);
             color: #fff;
-            display: flex;
+            display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
@@ -41,91 +38,45 @@
         }
 
         .onboard-robot {
-            background-color: #ffffff;
+            background: #fff;
             border-radius: 50%;
-            width: 128px;
-            height: 128px;
+            width: 80px;
+            height: 80px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 30px;
-            box-shadow: 0 0 30px rgba(0, 255, 200, 0.4);
-            animation: floatRobot 3s infinite ease-in-out;
+            margin-bottom: 24px;
+            animation: float 3s infinite;
         }
 
         .onboard-robot img {
-            width: 70%;
-            height: auto;
-            object-fit: contain;
+            width: 55%;
         }
 
-        @keyframes floatRobot {
+        @keyframes float {
             0% {
-                transform: translateY(0px);
+                transform: translateY(0);
             }
 
             50% {
-                transform: translateY(-10px);
+                transform: translateY(-8px);
             }
 
             100% {
-                transform: translateY(0px);
+                transform: translateY(0);
             }
-        }
-
-        @keyframes pulseGreen {
-            0% {
-                opacity: 0.5;
-                transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4);
-            }
-
-            70% {
-                opacity: 1;
-                transform: scale(1.05);
-                box-shadow: 0 0 0 8px rgba(46, 204, 113, 0);
-            }
-
-            100% {
-                opacity: 0.5;
-                transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
-            }
-        }
-
-        .onboard button {
-            background: linear-gradient(95deg, #ff7a00, #ff9f3d);
-            border: none;
-            border-radius: 60px;
-            padding: 14px 32px;
-            font-weight: 700;
-            font-size: 18px;
-            color: #fff;
-            margin-top: 32px;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
-        }
-
-        .accept-btn {
-            background: #4caf50 !important;
-            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3) !important;
         }
 
         .topStatus {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
             padding: 10px;
             text-align: center;
             font-weight: 700;
             border-bottom: 1px solid #eee;
             position: sticky;
             top: 0;
-            z-index: 9;
-        }
-
-        .vkui--dark .topStatus {
-            background: rgba(25, 25, 26, 0.9);
-            border-bottom-color: #2c2c2e;
+            z-index: 99;
         }
 
         .flying-robot-wrapper {
@@ -137,34 +88,48 @@
         }
 
         .robot-icon-new {
-            background-color: #ffffff;
+            background: #fff;
             border-radius: 50%;
-            width: 64px;
-            height: 64px;
+            width: 48px;
+            height: 48px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 20px rgba(0, 255, 200, 0.3);
-            animation: floatRobot 3s infinite ease-in-out;
+            box-shadow: 0 0 12px rgba(0, 255, 200, 0.3);
+            animation: float 3s infinite;
             position: relative;
         }
 
         .robot-icon-new img {
-            width: 70%;
-            height: auto;
-            object-fit: contain;
+            width: 60%;
         }
 
         .green-dot {
             position: absolute;
-            bottom: 5px;
-            right: 8px;
+            bottom: 2px;
+            right: 6px;
             width: 10px;
             height: 10px;
             background: #2ecc71;
             border-radius: 50%;
-            box-shadow: 0 0 5px #2ecc71;
-            animation: pulseGreen 1s infinite;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            70% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
         }
 
         .greeting-block {
@@ -175,12 +140,10 @@
             margin-bottom: 20px;
             text-align: center;
             font-weight: 600;
-            font-size: 1.1rem;
-            border: 1px solid rgba(255, 122, 47, 0.4);
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 20px auto 0;
             padding: 0 16px;
         }
@@ -188,75 +151,202 @@
         .header {
             background: linear-gradient(135deg, #ff7a00, #ff9a3d);
             border-radius: 40px;
-            padding: 18px 16px;
+            padding: 16px;
             text-align: center;
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 800;
             color: #fff;
             margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin: 20px 0;
+        .header span {
+            background: #27ae60;
+            padding: 2px 10px;
+            border-radius: 24px;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .card {
-            background: var(--vkui--color_background_secondary, #fff);
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #2c3e50;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #ff7a00;
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 122, 0, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.2s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .card-input {
+            background: #fff;
             border-radius: 28px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .input-group label.required::after {
+            content: " *";
+            color: red;
+        }
+
+        .input,
+        .small-input,
+        .select-format {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 2px solid #b0bec5;
+            background: #fff;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .input:focus,
+        .small-input:focus,
+        .select-format:focus {
+            border-color: #ff7a00;
+            outline: none;
+        }
+
+        textarea.small-input {
+            border-radius: 24px;
+            resize: vertical;
+            min-height: 80px;
+            max-height: 300px;
+        }
+
+        .trend-list {
+            background: #f8f9fa;
+            border-radius: 24px;
+            padding: 12px;
+            margin-top: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .template-card {
+            background: #f8f9fa;
+            border-radius: 20px;
             padding: 12px 6px;
             text-align: center;
-            font-weight: 700;
-            font-size: 13px;
             cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.2s ease;
-            color: var(--vkui--color_text_primary);
+            transition: 0.2s;
+            border: 1px solid #e9ecef;
         }
 
-        .card.active {
+        .modes-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        .modes-grid {
+            display: flex;
+            gap: 12px;
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-card {
+            background: #fff;
+            border-radius: 28px;
+            padding: 12px 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            transition: 0.2s;
+            color: #2c3e50;
+            flex: 0 0 auto;
+        }
+
+        .mode-card.active {
             color: #fff;
             background: var(--c, #ff7a00);
-            transform: scale(0.97);
+            border-color: var(--c, #ff7a00);
         }
 
-        .hint {
-            font-size: 9px;
+        .mode-hint {
+            font-size: 11px;
             margin-top: 6px;
-            padding: 4px;
-            border-radius: 10px;
-            background: rgba(0, 0, 0, 0.03);
-            color: var(--vkui--color_text_secondary, #2c3e50);
-        }
-
-        .active .hint {
-            color: rgba(255, 255, 255, 0.9);
-            background: rgba(0, 0, 0, 0.1);
+            opacity: 0.85;
         }
 
         .tip-panel {
-            background: var(--vkui--color_background_tertiary, #f4f6fa);
+            background: #f4f6fa;
             border-radius: 28px;
-            padding: 12px 16px;
+            padding: 10px 14px;
             margin: 12px 0;
             font-size: 13px;
             font-weight: 500;
             text-align: center;
             border-left: 4px solid #ff7a00;
-            transition: all 0.2s;
-        }
-
-        .input {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 60px;
-            border: 1px solid var(--vkui--color_separator_primary, #ddd);
-            font-size: 16px;
-            margin-top: 8px;
-            background: var(--vkui--color_background_primary, #fff);
-            color: var(--vkui--color_text_primary);
         }
 
         .btn {
@@ -264,8 +354,8 @@
             background: #ff7a00;
             border: none;
             border-radius: 60px;
-            padding: 14px;
-            font-size: 17px;
+            padding: 12px;
+            font-size: 16px;
             font-weight: 800;
             color: #fff;
             margin-top: 16px;
@@ -275,6 +365,12 @@
 
         .btn:active {
             transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .actions {
@@ -292,47 +388,43 @@
         }
 
         .action {
-            padding: 12px;
+            padding: 10px;
             border-radius: 60px;
             border: none;
             font-weight: 700;
             color: #fff;
             cursor: pointer;
             width: 100%;
-            transition: 0.1s;
-        }
-
-        .action:active {
-            transform: scale(0.96);
+            text-align: center;
         }
 
         .action-hint {
             font-size: 10px;
-            color: var(--vkui--color_text_secondary, #5a6874);
+            color: #5a6874;
             text-align: center;
         }
 
         .result {
-            background: var(--vkui--color_background_secondary, #fff);
+            background: #fff;
             border-radius: 28px;
             padding: 20px;
             white-space: pre-wrap;
             font-size: 15px;
             line-height: 1.5;
-            min-height: 200px;
+            min-height: 180px;
             margin-bottom: 20px;
-            border: 1px solid var(--vkui--color_separator_primary, #f0f0f0);
-            color: var(--vkui--color_text_primary);
+            border: 1px solid #e9ecef;
+            word-break: break-word;
         }
 
         .footer-info {
             margin-top: 28px;
-            background: var(--vkui--color_background_secondary);
-            padding: 16px;
+            background: #f8f9fa;
+            padding: 14px;
             border-radius: 24px;
             font-size: 12px;
             text-align: center;
-            color: var(--vkui--color_text_secondary);
+            color: #5a6874;
         }
 
         .toast-msg {
@@ -348,15 +440,16 @@
             opacity: 0;
             transition: 0.2s;
             pointer-events: none;
-            z-index: 1100;
-            white-space: nowrap;
+            z-index: 2100;
+            max-width: 90%;
+            text-align: center;
         }
 
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(6px);
             align-items: center;
             justify-content: center;
@@ -364,13 +457,14 @@
         }
 
         .modal-content {
-            background: var(--vkui--color_background_primary, #fff);
+            background: #fff;
             max-width: 90%;
-            width: 400px;
+            width: 500px;
             border-radius: 32px;
             padding: 24px;
             position: relative;
-            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2);
+            max-height: 85vh;
+            overflow-y: auto;
         }
 
         .close-modal {
@@ -380,10 +474,6 @@
             font-size: 28px;
             cursor: pointer;
             color: #888;
-        }
-
-        .close-modal:hover {
-            color: #ff7a00;
         }
 
         .star-rating {
@@ -416,7 +506,7 @@
         }
 
         .history-list {
-            background: var(--vkui--color_background_secondary);
+            background: #f8f9fa;
             border-radius: 24px;
             padding: 8px 0;
             max-height: 260px;
@@ -424,402 +514,772 @@
         }
 
         .history-item {
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--vkui--color_separator_primary);
+            padding: 10px 16px;
+            border-bottom: 1px solid #e9ecef;
             cursor: pointer;
         }
 
         .history-item:hover {
-            background: var(--vkui--color_background_tertiary);
+            background: #e9ecef;
+        }
+
+        .history-preview {
+            font-size: 13px;
+            color: #4a5568;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .confirm-btn {
+            padding: 8px 24px;
+            border-radius: 40px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .confirm-yes {
+            background: #ff7a00;
+            color: white;
+        }
+
+        .confirm-no {
+            background: #ccc;
+            color: #333;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .legal-text {
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .tab-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .mode-card {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .mode-hint {
+                font-size: 9px;
+            }
+
+            .header {
+                font-size: 16px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 16px;
+            }
         }
     </style>
 </head>
 
 <body>
+
     <div id="onboard" class="onboard">
         <div class="onboard-robot"><img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" alt="Робот"></div>
-        <h2>✨ AI Контент Студия</h2>
-        <p>Нейросеть для идей и текстов</p>
-        <div
-            style="margin: 20px 0; font-size: 13px; background: rgba(255,255,255,0.1); padding: 12px; border-radius: 24px;">
+        <h3>✨ AI Контент Студия PRO</h3>
+        <p style="margin-top: 8px;">9 режимов + масс-фолловинг, контент-план, конструктор</p>
+        <div style="margin:16px 0; font-size:12px; background:rgba(255,255,255,0.1); padding:10px; border-radius:24px;">
             <p>Нажимая «Я принимаю условия», вы соглашаетесь с <a href="#" id="showTermsLink"
                     style="color:#ffaa00;">Пользовательским соглашением</a> и <a href="#" id="showPolicyLink"
                     style="color:#ffaa00;">Политикой конфиденциальности</a></p>
         </div>
-        <button class="btn accept-btn" id="acceptTermsBtn">✅ Я принимаю условия</button>
+        <button class="btn accept-btn" id="acceptTermsBtn"
+            style="background:#ff7a00; width: auto; padding: 12px 32px;">✅ Я принимаю условия</button>
     </div>
 
-    <div class="topStatus" style="display: none;">✨ AI Контент Студия</div>
-    <div id="flyingRobotWrapper" class="flying-robot-wrapper" style="display: none;">
+    <div class="topStatus" style="display:none;">✨ AI Контент Студия PRO</div>
+    <div id="flyingRobotWrapper" class="flying-robot-wrapper" style="display:none;">
         <div class="robot-icon-new"><img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" alt="Робот">
             <div class="green-dot"></div>
         </div>
     </div>
 
-    <div class="container" id="appContainer" style="display: none;">
-        <div class="header">🤖 AI КОНТЕНТ СТУДИЯ <span
-                style="background: #27ae60; padding: 2px 10px; border-radius: 24px; font-size: 11px; margin-left: 8px;">Бесплатно</span>
+    <div class="container" id="appContainer" style="display:none;">
+        <div class="header">🤖 AI КОНТЕНТ СТУДИЯ <span>Бесплатно</span></div>
+        <div class="greeting-block" id="greetingBlock">✨ Загрузка...</div>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="generator">📝 Генератор</button>
+            <button class="tab-btn" data-tab="massfollow">👥 Масс-фолловинг</button>
+            <button class="tab-btn" data-tab="contentplan">📅 Контент-план</button>
+            <button class="tab-btn" data-tab="constructor">🎨 Конструктор</button>
         </div>
-        <div class="greeting-block" id="greetingBlock">✨ Приветствую...<br><span style="font-size:13px;">Что для вас
-                написать?</span></div>
-        <div class="grid" id="modesGrid"></div>
-        <div class="tip-panel" id="tipPanel">💡 Нажмите на любой режим, чтобы узнать описание</div>
-        <input id="input" class="input" placeholder="О чём написать? Например: продажа дома, фитнес, кофе">
-        <button id="generateBtn" class="btn">✨ Сгенерировать</button>
-        <div class="actions">
-            <div class="action-wrapper"><button class="action" style="background:#ff7a00" id="copyBtn">📋
-                    Копировать</button>
-                <div class="action-hint">Скопировать текст</div>
+
+        <div id="tab-generator" class="tab-content active">
+            <div class="modes-wrapper">
+                <div class="modes-grid" id="modesGrid"></div>
             </div>
-            <div class="action-wrapper"><button class="action" style="background:#27ae60" id="supportBtn">📧
-                    Поддержка</button>
-                <div class="action-hint">Написать в техподдержку</div>
+            <div class="tip-panel" id="tipPanel">💡 Выберите режим</div>
+            <input id="input" class="input" placeholder="О чём написать? (макс 200 симв.)" maxlength="200">
+            <button id="generateBtn" class="btn">✨ Сгенерировать</button>
+            <div class="actions">
+                <div class="action-wrapper"><button class="action" style="background:#ff7a00" id="copyBtn">📋
+                        Копировать</button>
+                    <div class="action-hint">Скопировать текст</div>
+                </div>
+                <div class="action-wrapper"><button class="action" style="background:#27ae60" id="reviewsBtn">⭐
+                        Отзыв</button>
+                    <div class="action-hint">Оценить</div>
+                </div>
+                <div class="action-wrapper"><button class="action" style="background:#2c3e50" id="rewardsBtn">🎁 Бонус
+                        (3)</button>
+                    <div class="action-hint">+5 за рекламу</div>
+                </div>
+                <div class="action-wrapper"><button class="action" style="background:#8e44ad" id="shareBtn">🚀
+                        Поделиться</button>
+                    <div class="action-hint">Пригласить</div>
+                </div>
             </div>
-            <div class="action-wrapper"><button class="action" style="background:#2c3e50" id="reviewsBtn">⭐ Оставить
-                    отзыв</button>
-                <div class="action-hint">Оцените наше приложение</div>
+            <div id="result" class="result">🌟 Введите тему и нажмите «Сгенерировать»</div>
+            <div class="history-section">
+                <div class="history-header"><span>📜 История</span><span id="clearHistoryBtn"
+                        style="cursor:pointer;">🗑️ Очистить</span></div>
+                <div id="historyList" class="history-list"></div>
             </div>
         </div>
-        <div id="result" class="result">🌟 Введите тему и нажмите «Сгенерировать»</div>
-        <div class="history-section">
-            <div class="history-header"><span>📜 История генераций</span></div>
-            <div id="historyList" class="history-list"></div>
+
+        <div id="tab-massfollow" class="tab-content">
+            <div class="card-input">
+                <div class="input-group"><label class="required">🔍 Ключевые слова / хештеги</label><input type="text"
+                        id="followKeywords" class="small-input" maxlength="100"
+                        placeholder="например: #интерьер, дизайн"></div>
+                <div class="input-group"><label class="required">👥 Целевая аудитория</label><input type="text"
+                        id="followTarget" class="small-input" maxlength="100"
+                        placeholder="например: интерьер, ремонт, дизайн"></div>
+                <div class="input-group"><label>🎨 Формат</label><select id="followFormat">
+                        <option value="bullet">📌 Маркированный</option>
+                        <option value="numbered">🔢 Нумерованный</option>
+                    </select></div>
+                <button id="startFollowBtn" class="btn">🚀 Сформировать стратегию</button>
+                <div id="followResult" class="trend-list" style="display:none;"></div>
+                <div class="actions"><button id="copyFollowBtn" class="action" style="background:#ff7a00;">📋
+                        Копировать</button></div>
+                <div class="history-section">
+                    <div class="history-header"><span>📜 История стратегий</span><span id="clearFollowHistoryBtn"
+                            style="cursor:pointer;">🗑️</span></div>
+                    <div id="followHistoryList" class="history-list"></div>
+                </div>
+            </div>
         </div>
-        <div class="footer-info">🇷🇺 AI Контент Студия — генерация текстов на русском.</div>
+
+        <div id="tab-contentplan" class="tab-content">
+            <div class="card-input">
+                <div class="input-group"><label class="required">🎯 Ваша тематика / ниша</label><input type="text"
+                        id="planNiche" class="small-input" maxlength="150"
+                        placeholder="например: фитнес, бьюти, бизнес"></div>
+                <div class="input-group"><label>🎨 Формат</label><select id="planFormat">
+                        <option value="bullet">📌 Маркированный</option>
+                        <option value="numbered">🔢 Нумерованный</option>
+                    </select></div>
+                <button id="generatePlanBtn" class="btn">📅 Создать контент-план</button>
+                <div id="planResult" class="trend-list" style="display:none;"></div>
+                <div class="actions"><button id="copyPlanBtn" class="action" style="background:#ff7a00;">📋
+                        Копировать</button></div>
+                <div class="history-section">
+                    <div class="history-header"><span>📜 История планов</span><span id="clearPlanHistoryBtn"
+                            style="cursor:pointer;">🗑️</span></div>
+                    <div id="planHistoryList" class="history-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-constructor" class="tab-content">
+            <div class="card-input">
+                <div class="input-group"><label>🎨 Онлайн-редактор</label>
+                    <div class="template-grid" id="templateGrid"></div>
+                </div>
+                <div class="input-group"><label class="required">📝 Тема для поста</label><input type="text"
+                        id="postTopic" class="small-input" maxlength="100"
+                        placeholder="например: новый продукт, мотивация"></div>
+                <button id="generatePostTextBtn" class="btn" style="background:#27ae60;">✨ Сгенерировать текст</button>
+                <div class="input-group"><label>✏️ Текст (можно редактировать)</label><textarea id="postText" rows="4"
+                        class="small-input" maxlength="2000" placeholder="Здесь появится текст..."></textarea></div>
+                <div class="actions"><button id="copyPostBtn" class="action" style="background:#ff7a00;">📋
+                        Копировать</button></div>
+                <div class="history-section">
+                    <div class="history-header"><span>📜 История постов</span><span id="clearPostHistoryBtn"
+                            style="cursor:pointer;">🗑️</span></div>
+                    <div id="postHistoryList" class="history-list"></div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-info"><a href="#" id="footerTerms">Пользовательское соглашение</a> | <a href="#"
+                id="footerPolicy">Политика конфиденциальности</a></div>
     </div>
 
     <div id="toastMsg" class="toast-msg"></div>
-
     <div id="reviewModal" class="modal-overlay">
-        <div class="modal-content">
-            <span class="close-modal" id="closeReviewsModal">&times;</span>
+        <div class="modal-content"><span class="close-modal" id="closeReviewsModal">&times;</span>
             <h3>📝 Ваше мнение важно</h3>
-            <div class="star-rating" id="starRating">
-                <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star"
-                    data-value="3">★</span><span class="star" data-value="4">★</span><span class="star"
-                    data-value="5">★</span>
-            </div>
-            <input type="text" id="reviewName" placeholder="Ваше имя"
-                style="width:100%; padding: 12px; border-radius: 40px; margin: 10px 0; border: 1px solid #ccc;">
-            <textarea id="reviewText" rows="3" placeholder="Поделитесь впечатлениями..."
-                style="width:100%; border-radius: 24px; padding: 12px;"></textarea>
+            <div class="star-rating" id="starRating"><span class="star" data-value="1">★</span><span class="star"
+                    data-value="2">★</span><span class="star" data-value="3">★</span><span class="star"
+                    data-value="4">★</span><span class="star" data-value="5">★</span></div>
+            <input type="text" id="reviewName" placeholder="Ваше имя" maxlength="50"
+                style="width:100%; padding:12px; border-radius:40px;">
+            <div class="char-counter" id="reviewNameCounter">0/50</div>
+            <textarea id="reviewText" rows="3" placeholder="Поделитесь впечатлениями..." maxlength="500"
+                style="width:100%; border-radius:24px; padding:12px; resize:none;"></textarea>
+            <div class="char-counter" id="reviewTextCounter">0/500</div>
             <button id="submitReviewBtn"
-                style="background:#ff7a00; border:none; border-radius: 50px; padding: 12px; width:100%; font-weight: bold; color:#fff; margin-top: 10px;">Отправить</button>
-            <div id="reviewsList" style="margin-top: 16px; max-height: 200px; overflow-y: auto;"></div>
+                style="background:#ff7a00; border:none; border-radius:50px; padding:12px; width:100%; font-weight:bold; color:#fff; margin-top:12px;">Отправить</button>
+            <div id="reviewsList" style="margin-top:16px; max-height:180px; overflow-y:auto;"></div>
+        </div>
+    </div>
+    <div id="infoModal" class="modal-overlay">
+        <div class="modal-content"><span class="close-modal" id="closeInfoModal">&times;</span>
+            <h3 id="infoTitle">Информация</h3>
+            <div id="infoMessage" class="legal-text"></div><button id="infoOkBtn"
+                style="background:#ff7a00; border-radius:40px; padding:8px 24px; margin-top:16px;">OK</button>
+        </div>
+    </div>
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Подтверждение</h3>
+            <p id="confirmMessage"></p>
+            <div class="confirm-buttons"><button class="confirm-btn confirm-yes" id="confirmYes">Да</button><button
+                    class="confirm-btn confirm-no" id="confirmNo">Нет</button></div>
         </div>
     </div>
 
     <script>
         (function () {
-            // === ВСТАВЬТЕ СВОЙ КЛЮЧ ОТ OPENROUTER ===
-            const OPENROUTER_API_KEY = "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";
-
-            localStorage.removeItem('ai_reviews_public');
-            let currentMode = "ads";
-            let reviews = [];
-            let historyArr = [];
-            let currentStar = 0;
+            // ---------------------------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ----------------------------
+            let currentUserId = null;
             let currentUserName = "Пользователь";
-            const SUPPORT_EMAIL = "ai_content_studio@mail.ru";
+            let bonusGenerations = 10;
+            let reviews = [], historyArr = [], followHistory = [], planHistory = [], postHistory = [];
+            let currentMode = "ads";
+            let isGenerating = false, isGeneratingFollow = false, isGeneratingPlan = false, isGeneratingPost = false;
+            let currentStar = 0;
+            let reviewModalDirty = false;
 
-            const modeTips = {
-                ads: "Реклама: продающий текст, призыв к действию, выгоды",
-                post: "Пост: полезный, развлекательный или экспертный контент",
-                sales: "Продажи: оффер, преимущества, работа с возражениями",
-                idea: "Идеи: креативные форматы, необычные концепции",
-                motivation: "Мотивация: вдохновляющая речь, заряд энергии",
-                scripts: "Сценарии: готовый сценарий для видео",
-                chat: "Ответы: скрипт общения с клиентами",
-                viral: "Вирус: шок-контент, эмоции, челлендж",
-                business: "Бизнес: коммерческое предложение, стратегия"
-            };
-            const modeColors = {
-                ads: "#ff7a00", post: "#3498db", sales: "#2ecc71", idea: "#9b59b6",
-                motivation: "#e74c3c", scripts: "#16a085", chat: "#f39c12", viral: "#d35400", business: "#2c3e50"
-            };
-            const modeInstructions = {
-                ads: "короткий продающий рекламный текст для VK. Используй эмодзи, выгоды, призыв. Длина 500–1000 символов.",
-                post: "полезный вовлекающий пост для VK. Дай 3–5 фактов или советов. Добавь хештеги и вопрос к аудитории. 800–1500 символов.",
-                sales: "продающий текст с отработкой возражений. Добавь оффер, гарантию, кейс. 600–1200 символов.",
-                idea: "5–7 креативных идей для контента на тему. Каждую идею опиши в 1–2 предложениях. 600–1000 символов.",
-                motivation: "мотивирующий текст, заряжающий энергией. Короткие фразы, личный тон. 500–800 символов.",
-                scripts: "сценарий для Reels на 30–60 секунд. Разбей по времени: хук, проблема, решение, призыв. 500–800 символов.",
-                chat: "готовый ответ менеджера клиенту с возражением. Дай 2 варианта: мягкий и жёсткий. 400–700 символов.",
-                viral: "вирусный пост с неожиданными фактами, интригой. Призыв сохранить и отправить другу. 600–1000 символов.",
-                business: "деловой пост для предпринимателей: проблема, анализ, решение, оффер. 800–1500 символов."
-            };
+            const modes = [
+                { id: "ads", label: "Реклама", hint: "Продающий текст", color: "#ff7a00", instruction: "напиши продающий рекламный текст." },
+                { id: "post", label: "Пост", hint: "Полезный контент", color: "#3498db", instruction: "напиши полезный пост с советами." },
+                { id: "sales", label: "Продажи", hint: "Оффер", color: "#2ecc71", instruction: "создай продающий оффер." },
+                { id: "idea", label: "Идеи", hint: "Креатив", color: "#9b59b6", instruction: "предложи 5 креативных идей." },
+                { id: "motivation", label: "Мотивация", hint: "Энергия", color: "#e74c3c", instruction: "напиши мотивирующий текст." },
+                { id: "scripts", label: "Сценарии", hint: "Сценарий видео", color: "#16a085", instruction: "сценарий Reels 30-60 сек." },
+                { id: "chat", label: "Ответы", hint: "Скрипт", color: "#f39c12", instruction: "напиши 2 варианта ответа." },
+                { id: "viral", label: "Вирус", hint: "Шок-контент", color: "#d35400", instruction: "вирусный пост с интригой." },
+                { id: "business", label: "Бизнес", hint: "Оффер B2B", color: "#2c3e50", instruction: "деловой пост с оффером." }
+            ];
 
-            function showToast(msg) {
-                const t = document.getElementById("toastMsg");
-                if (t) { t.textContent = msg; t.style.opacity = "1"; setTimeout(() => t.style.opacity = "0", 2500); }
+            // ---------------------------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------------------------
+            function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
+            function showToast(msg, isErr = false) {
+                let t = document.getElementById("toastMsg");
+                t.textContent = msg;
+                t.style.opacity = "1";
+                t.style.background = isErr ? "#b91c1c" : "#1e2a32";
+                setTimeout(() => t.style.opacity = "0", 3000);
             }
-
-            function sanitizeText(text) {
-                if (!text) return "";
-                return text.replace(/[\*#]/g, '').trim();
-            }
-
-            async function generate() {
-                const inputElem = document.getElementById("input");
-                const resultDiv = document.getElementById("result");
-                const theme = inputElem.value.trim();
-                if (!theme) {
-                    resultDiv.innerText = "Пожалуйста, введите тему";
-                    return;
-                }
-                resultDiv.innerText = "⏳ Генерация текста через нейросеть...";
-                try {
-                    const instruction = modeInstructions[currentMode] || modeInstructions.post;
-                    const systemPrompt = "Ты профессиональный копирайтер для VK. Пиши живо, с эмодзи, короткими абзацами. Без воды, шаблонов, канцелярита. Не объясняй, как писать, не давай советов — сразу выдавай готовый текст. Используй заголовки, списки, хештеги, призыв к действию.";
-                    const userPrompt = `Тема: ${theme}\nЗадача: ${instruction}\nНапиши уникальный, цепляющий текст строго на эту тему. Сразу выдай готовый пост.`;
-
-                    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-                        method: "POST",
-                        headers: {
-                            "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            model: "openai/gpt-4o-mini",
-                            temperature: 1.0,
-                            max_tokens: 2000,
-                            messages: [
-                                { role: "system", content: systemPrompt },
-                                { role: "user", content: userPrompt }
-                            ]
-                        })
-                    });
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.error?.message || "Ошибка генерации");
-                    let rawText = data.choices?.[0]?.message?.content?.trim() || "Не удалось сгенерировать текст";
-                    const cleanText = sanitizeText(rawText);
-                    resultDiv.innerText = cleanText;
-                    addToHistory(theme, cleanText);
-                    showToast("✅ Текст готов");
-                } catch (err) {
-                    console.error(err);
-                    resultDiv.innerText = "❌ Ошибка генерации. Проверьте API-ключ или попробуйте позже.";
-                    showToast("Ошибка соединения с AI");
-                }
-            }
-
-            function copyText() {
-                const text = document.getElementById("result").innerText;
-                if (!text || text.includes("Генерация") || text.includes("введите тему") || text.includes("Ошибка")) {
-                    showToast("Сначала сгенерируйте текст");
-                    return;
-                }
-                navigator.clipboard.writeText(text);
-                showToast("📋 Скопировано");
-            }
-
-            function openSupport() {
-                window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Вопрос по AI Контент Студии&body=Здравствуйте! У меня вопрос...`;
-                showToast("Открывается почтовое приложение");
-            }
-
-            function loadHistory() {
-                const s = localStorage.getItem("ai_history_public");
-                historyArr = s ? JSON.parse(s) : [];
-                renderHistory();
-            }
-            function saveHistory() {
-                localStorage.setItem("ai_history_public", JSON.stringify(historyArr.slice(0, 30)));
-            }
-            function addToHistory(question, answer) {
-                const cleanAnswer = sanitizeText(answer);
-                historyArr.unshift({ question, answer: cleanAnswer, date: new Date().toLocaleString() });
-                if (historyArr.length > 30) historyArr.pop();
-                saveHistory();
-                renderHistory();
-            }
-            function renderHistory() {
-                const container = document.getElementById("historyList");
-                if (!container) return;
-                if (historyArr.length === 0) {
-                    container.innerHTML = "<div style='padding: 16px; text-align: center;'>История пуста</div>";
-                    return;
-                }
-                let html = "";
-                historyArr.forEach((item, idx) => {
-                    const shortAnswer = item.answer.length > 80 ? item.answer.substring(0, 80) + "..." : item.answer;
-                    html += `<div class="history-item" data-idx="${idx}">
-                        <div style="font-weight:600;">❓ ${escapeHtml(item.question.substring(0, 60))}</div>
-                        <div style="font-size:12px;">${escapeHtml(shortAnswer)}</div>
-                     </div>`;
+            function customConfirm(msg) {
+                return new Promise(resolve => {
+                    let modal = document.getElementById("confirmModal");
+                    document.getElementById("confirmMessage").innerText = msg;
+                    modal.style.display = "flex";
+                    document.body.classList.add("modal-open");
+                    let yes = () => { modal.style.display = "none"; document.body.classList.remove("modal-open"); resolve(true); };
+                    let no = () => { modal.style.display = "none"; document.body.classList.remove("modal-open"); resolve(false); };
+                    document.getElementById("confirmYes").onclick = yes;
+                    document.getElementById("confirmNo").onclick = no;
+                    modal.onclick = e => { if (e.target === modal) no(); };
                 });
-                container.innerHTML = html;
-                document.querySelectorAll('.history-item').forEach(el => {
+            }
+            function isValidPrompt(t) { return t.trim().length > 0; }
+
+            // ---------------------------- VK STORAGE ----------------------------
+            async function storageGet(key) {
+                let fk = currentUserId ? `${key}_${currentUserId}` : key;
+                if (window.vkBridge) {
+                    try {
+                        let r = await vkBridge.send("VKWebAppStorageGet", { keys: [fk] });
+                        return r.keys[0]?.value || null;
+                    } catch (e) { return localStorage.getItem(fk); }
+                } else return localStorage.getItem(fk);
+            }
+            async function storageSet(key, val) {
+                let fk = currentUserId ? `${key}_${currentUserId}` : key;
+                if (window.vkBridge) {
+                    try { await vkBridge.send("VKWebAppStorageSet", { key: fk, value: String(val) }); }
+                    catch (e) { localStorage.setItem(fk, val); }
+                } else localStorage.setItem(fk, val);
+            }
+
+            // ---------------------------- ЗАГРУЗКА / СОХРАНЕНИЕ ----------------------------
+            async function loadAllData() {
+                let b = await storageGet("bonus");
+                bonusGenerations = b ? parseInt(b) : 10;
+                historyArr = JSON.parse(await storageGet("history") || "[]");
+                reviews = JSON.parse(await storageGet("reviews") || "[]");
+                followHistory = JSON.parse(await storageGet("followHistory") || "[]");
+                planHistory = JSON.parse(await storageGet("planHistory") || "[]");
+                postHistory = JSON.parse(await storageGet("postHistory") || "[]");
+                updateBonusDisplay();
+                renderHistory();
+                renderFollowHistory();
+                renderPlanHistory();
+                renderPostHistory();
+                renderReviews();
+            }
+            async function saveAllData() {
+                await storageSet("bonus", bonusGenerations.toString());
+                await storageSet("history", JSON.stringify(historyArr.slice(0, 30)));
+                await storageSet("reviews", JSON.stringify(reviews.slice(0, 30)));
+                await storageSet("followHistory", JSON.stringify(followHistory.slice(0, 20)));
+                await storageSet("planHistory", JSON.stringify(planHistory.slice(0, 20)));
+                await storageSet("postHistory", JSON.stringify(postHistory.slice(0, 20)));
+            }
+            function updateBonusDisplay() {
+                let btn = document.getElementById("rewardsBtn");
+                if (btn) btn.innerHTML = `🎁 Бонус (${bonusGenerations})`;
+            }
+            async function addBonus(amt) {
+                bonusGenerations += amt;
+                await saveAllData();
+                updateBonusDisplay();
+                showToast(`🎉 +${amt} генераций! Теперь ${bonusGenerations}`);
+            }
+
+            // ========== ГЛАВНАЯ ФУНКЦИЯ – СНАЧАЛА API, ПОТОМ ЛОКАЛЬНЫЙ FALLBACK ==========
+            async function smartGenerate(prompt, system) {
+                try {
+                    const res = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt, system })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (data.text) return data.text;
+                    throw new Error('No text');
+                } catch (e) {
+                    console.warn('API error, fallback to local:', e);
+                    // локальная генерация (работает всегда)
+                    const topic = (prompt.match(/Тема:\s*(.*)/i) || [])[1] || "тема";
+                    return `✨ [Локальная генерация] Тема: ${topic}\n\n🔥 ${topic.toUpperCase()} — ваш ключ к успеху! Используйте AI Контент Студию.`;
+                }
+            }
+
+            // ---------------------------- БОНУСЫ ----------------------------
+            async function useBonus() {
+                if (bonusGenerations > 0) {
+                    bonusGenerations--;
+                    await saveAllData();
+                    updateBonusDisplay();
+                    return true;
+                }
+                let want = await customConfirm("Нет генераций. Посмотреть рекламу и +5?");
+                if (!want) return false;
+                let completed = await showRewardedAd();
+                if (completed) {
+                    await addBonus(5);
+                    if (bonusGenerations > 0) {
+                        bonusGenerations--;
+                        await saveAllData();
+                        updateBonusDisplay();
+                    }
+                    return true;
+                } else {
+                    showToast("Реклама не досмотрена – бонус не получен", true);
+                    return false;
+                }
+            }
+
+            async function showRewardedAd() {
+                if (!window.vkBridge) { showToast("Демо-режим: +5 бонусов (без рекламы)", false); return true; }
+                return new Promise(async (resolve) => {
+                    const handler = (event) => {
+                        if (event.detail && event.detail.type === "VKWebAppShowNativeAdsResult") {
+                            const data = event.detail.data;
+                            const rewarded = data && (data.rewarded === true || data.result === true);
+                            vkBridge.unsubscribe(handler);
+                            resolve(rewarded);
+                        }
+                    };
+                    vkBridge.subscribe(handler);
+                    try {
+                        const check = await vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "rewarded" });
+                        if (!check || !check.result) throw new Error("Ad not available");
+                        await vkBridge.send("VKWebAppShowNativeAds", { ad_format: "rewarded" });
+                        setTimeout(() => { vkBridge.unsubscribe(handler); resolve(false); }, 60000);
+                    } catch (e) {
+                        vkBridge.unsubscribe(handler);
+                        showToast("Реклама недоступна, попробуйте позже", true);
+                        resolve(false);
+                    }
+                });
+            }
+
+            async function handleBonusButton() {
+                let completed = await showRewardedAd();
+                if (completed) await addBonus(5);
+                else showToast("Реклама не досмотрена – бонус не получен", true);
+            }
+
+            // ---------------------------- ГЕНЕРАТОРЫ (вызывают smartGenerate) ----------------------------
+            async function generate() {
+                let inp = document.getElementById("input"), theme = inp.value.trim();
+                if (!theme) { showToast("Введите тему", true); return; }
+                if (!isValidPrompt(theme)) { showToast("Введите корректную тему", true); return; }
+
+                let ok = await useBonus();
+                if (!ok) { document.getElementById("result").innerText = "❌ Недостаточно генераций."; return; }
+
+                isGenerating = true;
+                let btn = document.getElementById("generateBtn");
+                btn.disabled = true;
+                btn.innerText = "⏳ Генерация...";
+                let resDiv = document.getElementById("result");
+                resDiv.innerText = "🧠 ИИ думает...";
+
+                try {
+                    let mode = modes.find(m => m.id === currentMode);
+                    let prompt = `Тема: ${theme}\nЗадача: ${mode.instruction}`;
+                    let system = "Ты профессиональный копирайтер. Пиши на русском, ярко, с эмодзи, без * и #. Ответ – только текст поста.";
+                    let text = await smartGenerate(prompt, system);
+                    text = text.replace(/[*#]/g, '');
+                    resDiv.textContent = text;
+                    historyArr.unshift({ question: theme, answer: text, date: new Date().toLocaleString() });
+                    if (historyArr.length > 30) historyArr.pop();
+                    await saveAllData();
+                    renderHistory();
+                    showToast("✅ Текст сгенерирован");
+                } catch (e) {
+                    resDiv.innerText = "❌ Ошибка генерации.";
+                    showToast(e.message, true);
+                } finally {
+                    isGenerating = false;
+                    btn.disabled = false;
+                    btn.innerText = "✨ Сгенерировать";
+                }
+            }
+
+            async function generateFollow() {
+                let kw = document.getElementById("followKeywords").value.trim();
+                let target = document.getElementById("followTarget").value.trim();
+                let format = document.getElementById("followFormat").value;
+                if (!kw && !target) { showToast("Заполните хотя бы одно поле", true); return; }
+
+                let ok = await useBonus();
+                if (!ok) { showToast("Недостаточно генераций", true); return; }
+
+                isGeneratingFollow = true;
+                let btn = document.getElementById("startFollowBtn");
+                btn.disabled = true;
+                btn.innerText = "⏳ ...";
+                let resDiv = document.getElementById("followResult");
+                resDiv.style.display = "block";
+                resDiv.textContent = "🧠 Генерация...";
+
+                try {
+                    let prompt = `Составь стратегию массфоловинга для VK. Ключевые слова: ${kw || "не указаны"}. Целевая аудитория: ${target || "не указана"}. Дай 8-10 конкретных рекомендаций.`;
+                    let text = await smartGenerate(prompt, "");
+                    if (format === 'bullet') text = text.split('\n').map(l => l.trim() ? `• ${l}` : l).join('\n');
+                    else if (format === 'numbered') { let num = 1; text = text.split('\n').map(l => l.trim() ? `${num++}. ${l}` : l).join('\n'); }
+                    resDiv.textContent = text;
+                    followHistory.unshift({ input: `${kw}|${target}`, result: text, date: new Date().toLocaleString() });
+                    if (followHistory.length > 20) followHistory.pop();
+                    await saveAllData();
+                    renderFollowHistory();
+                    showToast("✅ Стратегия готова");
+                } catch (e) { resDiv.textContent = "❌ Ошибка"; showToast(e.message, true); }
+                finally { btn.disabled = false; btn.innerText = "🚀 Сформировать стратегию"; isGeneratingFollow = false; }
+            }
+
+            async function generatePlan() {
+                let niche = document.getElementById("planNiche").value.trim();
+                let format = document.getElementById("planFormat").value;
+                if (!niche) { showToast("Укажите нишу", true); return; }
+
+                let ok = await useBonus();
+                if (!ok) { showToast("Недостаточно генераций", true); return; }
+
+                isGeneratingPlan = true;
+                let btn = document.getElementById("generatePlanBtn");
+                btn.disabled = true;
+                btn.innerText = "⏳ ...";
+                let resDiv = document.getElementById("planResult");
+                resDiv.style.display = "block";
+                resDiv.textContent = "📊 Создаём план...";
+
+                try {
+                    let prompt = `Составь контент-план на неделю для ниши "${niche}" в VK. Для каждого дня: тема, тип поста, идея. Будь креативен и конкретен.`;
+                    let text = await smartGenerate(prompt, "");
+                    if (format === 'bullet') text = text.split('\n').map(l => l.trim() ? `• ${l}` : l).join('\n');
+                    else if (format === 'numbered') { let num = 1; text = text.split('\n').map(l => l.trim() ? `${num++}. ${l}` : l).join('\n'); }
+                    resDiv.textContent = text;
+                    planHistory.unshift({ input: niche, result: text, date: new Date().toLocaleString() });
+                    if (planHistory.length > 20) planHistory.pop();
+                    await saveAllData();
+                    renderPlanHistory();
+                    showToast("✅ Контент-план создан");
+                } catch (e) { resDiv.textContent = "❌ Ошибка"; showToast(e.message, true); }
+                finally { btn.disabled = false; btn.innerText = "📅 Создать контент-план"; isGeneratingPlan = false; }
+            }
+
+            async function generatePost() {
+                let topic = document.getElementById("postTopic").value.trim();
+                if (!topic) { showToast("Введите тему поста", true); return; }
+
+                let ok = await useBonus();
+                if (!ok) { showToast("Недостаточно генераций", true); return; }
+
+                isGeneratingPost = true;
+                let btn = document.getElementById("generatePostTextBtn");
+                btn.disabled = true;
+                btn.innerText = "⏳ ...";
+                let textarea = document.getElementById("postText");
+                textarea.value = "🧠 Генерация...";
+
+                try {
+                    let prompt = `Напиши креативный пост для VK на тему "${topic}". Используй эмодзи, короткие предложения, вовлекай аудиторию. Длина: 300-500 символов.`;
+                    let text = await smartGenerate(prompt, "");
+                    textarea.value = text;
+                    postHistory.unshift({ input: topic, result: text, date: new Date().toLocaleString() });
+                    if (postHistory.length > 20) postHistory.pop();
+                    await saveAllData();
+                    renderPostHistory();
+                    showToast("✅ Пост готов");
+                } catch (e) { textarea.value = "❌ Ошибка"; showToast(e.message, true); }
+                finally { btn.disabled = false; btn.innerText = "✨ Сгенерировать текст"; isGeneratingPost = false; }
+            }
+
+            // ---------------------------- ОТРИСОВКА ИСТОРИИ, ОТЗЫВОВ, ШАБЛОНОВ ----------------------------
+            function renderHistory() {
+                let c = document.getElementById("historyList");
+                if (!c) return;
+                if (!historyArr.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
+                let html = "";
+                historyArr.forEach((h, i) => {
+                    html += `<div class="history-item" data-idx="${i}"><div>❓ ${escapeHtml(h.question.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.answer.substring(0, 80))}...</div></div>`;
+                });
+                c.innerHTML = html;
+                document.querySelectorAll('#historyList .history-item').forEach(el => {
                     el.addEventListener('click', () => {
-                        const idx = parseInt(el.dataset.idx);
+                        let idx = el.dataset.idx;
                         if (historyArr[idx]) {
                             document.getElementById("input").value = historyArr[idx].question;
-                            document.getElementById("result").innerHTML = historyArr[idx].answer;
-                            showToast("Загружено из истории");
+                            document.getElementById("result").textContent = historyArr[idx].answer;
+                            showToast("📋 Загружено");
                         }
                     });
                 });
             }
-
-            function loadReviews() {
-                let stored = localStorage.getItem("ai_reviews_public");
-                if (!stored || stored === "[]") {
-                    reviews = [];
-                    localStorage.setItem("ai_reviews_public", JSON.stringify(reviews));
-                } else {
-                    try { reviews = JSON.parse(stored); if (!Array.isArray(reviews)) reviews = []; } catch (e) { reviews = []; }
-                }
-                renderReviewsList();
+            function renderFollowHistory() {
+                let c = document.getElementById("followHistoryList");
+                if (!c) return;
+                if (!followHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
+                let html = "";
+                followHistory.forEach((h, i) => {
+                    html += `<div class="history-item" data-follow-idx="${i}"><div>📌 ${escapeHtml(h.input.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`;
+                });
+                c.innerHTML = html;
+                document.querySelectorAll('[data-follow-idx]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        let idx = el.dataset.followIdx;
+                        if (followHistory[idx]) document.getElementById("followResult").textContent = followHistory[idx].result;
+                    });
+                });
             }
-            function renderReviewsList() {
-                const container = document.getElementById("reviewsList");
-                if (!container) return;
-                if (!reviews.length) { container.innerHTML = "<p style='text-align:center;'>✍️ Пока отзывов нет. Будьте первым!</p>"; return; }
+            function renderPlanHistory() {
+                let c = document.getElementById("planHistoryList");
+                if (!c) return;
+                if (!planHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
+                let html = "";
+                planHistory.forEach((h, i) => {
+                    html += `<div class="history-item" data-plan-idx="${i}"><div>📅 ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`;
+                });
+                c.innerHTML = html;
+                document.querySelectorAll('[data-plan-idx]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        let idx = el.dataset.planIdx;
+                        if (planHistory[idx]) document.getElementById("planResult").textContent = planHistory[idx].result;
+                    });
+                });
+            }
+            function renderPostHistory() {
+                let c = document.getElementById("postHistoryList");
+                if (!c) return;
+                if (!postHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
+                let html = "";
+                postHistory.forEach((h, i) => {
+                    html += `<div class="history-item" data-post-idx="${i}"><div>✏️ ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`;
+                });
+                c.innerHTML = html;
+                document.querySelectorAll('[data-post-idx]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        let idx = el.dataset.postIdx;
+                        if (postHistory[idx]) document.getElementById("postText").value = postHistory[idx].result;
+                    });
+                });
+            }
+            function renderReviews() {
+                let c = document.getElementById("reviewsList");
+                if (!c) return;
+                if (!reviews.length) { c.innerHTML = "<p>✨ Нет отзывов. Будьте первым!</p>"; return; }
                 let html = "";
                 reviews.forEach(r => {
                     let stars = "";
-                    for (let i = 1; i <= 5; i++) stars += (i <= r.star) ? "★" : "☆";
-                    html += `<div style="border-bottom:1px solid #eee; padding: 8px 0;"><b>${escapeHtml(r.name)}</b> ${stars}<br>${escapeHtml(r.text)}</div>`;
+                    for (let i = 1; i <= 5; i++) stars += i <= r.star ? "★" : "☆";
+                    html += `<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><b>${escapeHtml(r.name)}</b> <span style="color:gold;">${stars}</span></div><div style="margin-bottom:12px;">${escapeHtml(r.text)}</div><hr>`;
                 });
-                container.innerHTML = html;
+                c.innerHTML = html;
             }
-            function addReview() {
-                const name = document.getElementById("reviewName").value.trim();
-                const text = document.getElementById("reviewText").value.trim();
-                if (!text) { showToast("Напишите отзыв"); return; }
-                if (currentStar === 0) { showToast("Поставьте оценку звёздами"); return; }
-                const newReview = { name: name || currentUserName, text, star: currentStar, date: new Date().toISOString() };
-                reviews.unshift(newReview);
-                if (reviews.length > 30) reviews.pop();
-                localStorage.setItem("ai_reviews_public", JSON.stringify(reviews));
-                renderReviewsList();
-                document.getElementById("reviewText").value = "";
-                document.getElementById("reviewName").value = "";
-                currentStar = 0;
-                renderStarRating();
-                closeReviewModal();
-                showToast("Спасибо за отзыв!");
-            }
-            function renderStarRating() {
-                document.querySelectorAll("#starRating .star").forEach(star => {
-                    const val = parseInt(star.dataset.value);
-                    if (val <= currentStar) star.classList.add("selected");
-                    else star.classList.remove("selected");
-                });
-            }
-            function openReviewModal() { document.getElementById("reviewModal").style.display = "flex"; loadReviews(); }
-            function closeReviewModal() { document.getElementById("reviewModal").style.display = "none"; }
-
-            async function initVK() {
-                if (!window.vkBridge) {
-                    document.getElementById("greetingBlock").innerHTML = `✨ Приветствую, ${currentUserName}!<br><span style="font-size:13px;">Что для вас написать?</span>`;
-                    return;
-                }
-                try {
-                    await vkBridge.send("VKWebAppInit");
-                    const userInfo = await vkBridge.send("VKWebAppGetUserInfo");
-                    if (userInfo.first_name) currentUserName = userInfo.first_name;
-                    const gb = document.getElementById("greetingBlock");
-                    if (gb) gb.innerHTML = `✨ Приветствую, ${currentUserName}!<br><span style="font-size:13px;">Что для вас написать?</span>`;
-                    await vkBridge.send("VKWebAppLoadingCompleted");
-                    vkBridge.subscribe(({ detail: { type, data } }) => {
-                        if (type === 'VKWebAppUpdateConfig') {
-                            const isDark = data.scheme === 'VKWebAppScheme.dark';
-                            document.body.classList.toggle('vkui--dark', isDark);
-                        }
-                    });
-                } catch (e) {
-                    console.error("VK init error", e);
-                    document.getElementById("greetingBlock").innerHTML = `✨ Приветствую, ${currentUserName}!<br><span style="font-size:13px;">Что для вас написать?</span>`;
-                }
-            }
-
-            function buildModesGrid() {
-                const modes = [
-                    { id: "ads", label: "Реклама", hint: "Продающий текст" },
-                    { id: "post", label: "Пост", hint: "Полезный контент" },
-                    { id: "sales", label: "Продажи", hint: "Оффер + кейсы" },
-                    { id: "idea", label: "Идеи", hint: "Креативные форматы" },
-                    { id: "motivation", label: "Мотивация", hint: "Энергия" },
-                    { id: "scripts", label: "Сценарии", hint: "Сценарий видео" },
-                    { id: "chat", label: "Ответы", hint: "Скрипт для клиентов" },
-                    { id: "viral", label: "Вирус", hint: "Шок-контент" },
-                    { id: "business", label: "Бизнес", hint: "Оффер для бизнеса" }
-                ];
-                const grid = document.getElementById("modesGrid");
-                grid.innerHTML = "";
-                modes.forEach(m => {
-                    const card = document.createElement("div");
-                    card.className = "card" + (currentMode === m.id ? " active" : "");
-                    card.setAttribute("data-mode", m.id);
-                    card.innerHTML = `${m.label}<div class="hint">${m.hint}</div>`;
-                    card.style.setProperty("--c", modeColors[m.id]);
-                    card.onclick = () => {
-                        currentMode = m.id;
-                        document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
-                        card.classList.add("active");
-                        document.documentElement.style.setProperty("--c", modeColors[m.id]);
-                        const tipPanel = document.getElementById("tipPanel");
-                        if (tipPanel && modeTips[m.id]) {
-                            tipPanel.innerHTML = `💡 ${modeTips[m.id]}`;
-                            tipPanel.style.borderLeftColor = modeColors[m.id];
-                        }
-                    };
-                    grid.appendChild(card);
+            function renderStars() {
+                document.querySelectorAll("#starRating .star").forEach(s => {
+                    if (parseInt(s.dataset.value) <= currentStar) s.classList.add("selected");
+                    else s.classList.remove("selected");
                 });
             }
 
-            function startApp() {
+            // ---------------------------- ОНБОРДИНГ И ИНИЦИАЛИЗАЦИЯ ----------------------------
+            async function acceptTerms() {
+                await storageSet("onboarded", "true");
                 document.getElementById("onboard").style.display = "none";
                 document.getElementById("appContainer").style.display = "block";
                 document.querySelector(".topStatus").style.display = "block";
                 document.getElementById("flyingRobotWrapper").style.display = "block";
+                await loadAllData();
                 buildModesGrid();
-                loadHistory();
-                loadReviews();
-                showToast("Добро пожаловать! Выберите режим и тему.");
-                initVK().catch(console.warn);
+                renderTemplates();
+                showToast(`🎉 Добро пожаловать! У вас ${bonusGenerations} генераций.`);
             }
-
-            function showTerms() {
-                alert("Пользовательское соглашение\n1. Приложение предоставляется бесплатно «как есть».\n2. Генерация текстов производится через внешний AI-сервис (OpenRouter). Ваш API-ключ хранится локально.\n3. Пользователь несёт ответственность за использование сгенерированного контента.\n4. Оставляя отзыв, вы даёте согласие на публикацию имени.\n5. По вопросам: ai_content_studio@mail.ru");
+            async function checkOnboard() {
+                let val = await storageGet("onboarded");
+                if (val === "true") {
+                    document.getElementById("onboard").style.display = "none";
+                    document.getElementById("appContainer").style.display = "block";
+                    document.querySelector(".topStatus").style.display = "block";
+                    document.getElementById("flyingRobotWrapper").style.display = "block";
+                    await loadAllData();
+                    buildModesGrid();
+                    renderTemplates();
+                    showToast(`✨ С возвращением! У вас ${bonusGenerations} генераций.`);
+                } else { document.getElementById("onboard").style.display = "flex"; }
             }
-            function showPrivacy() {
-                alert("Политика конфиденциальности\n✅ Мы не собираем и не передаём персональные данные третьим лицам.\n✅ Имя пользователя (из VK) используется только для приветствия.\n✅ Отзывы и история хранятся только в вашем браузере.\n✅ Данные, отправляемые на AI-сервер: только тема и выбранный режим (без личных данных).");
-            }
-
-            function handleBackButton() {
-                const reviewModal = document.getElementById("reviewModal");
-                if (reviewModal.style.display === "flex") closeReviewModal();
-                else if (window.vkBridge) vkBridge.send("VKWebAppClose");
-                else history.back();
-            }
-
-            document.addEventListener("DOMContentLoaded", () => {
-                document.getElementById("acceptTermsBtn")?.addEventListener("click", startApp);
-                document.getElementById("showTermsLink")?.addEventListener("click", (e) => { e.preventDefault(); showTerms(); });
-                document.getElementById("showPolicyLink")?.addEventListener("click", (e) => { e.preventDefault(); showPrivacy(); });
-                document.getElementById("generateBtn")?.addEventListener("click", generate);
-                document.getElementById("copyBtn")?.addEventListener("click", copyText);
-                document.getElementById("supportBtn")?.addEventListener("click", openSupport);
-                document.getElementById("reviewsBtn")?.addEventListener("click", openReviewModal);
-                document.getElementById("submitReviewBtn")?.addEventListener("click", addReview);
-                document.getElementById("flyingRobotWrapper")?.addEventListener("click", openSupport);
-
-                document.getElementById("closeReviewsModal")?.addEventListener("click", closeReviewModal);
-                window.addEventListener("click", (e) => { if (e.target === document.getElementById("reviewModal")) closeReviewModal(); });
-
-                document.querySelectorAll("#starRating .star").forEach(star => {
-                    star.addEventListener("click", () => { currentStar = parseInt(star.dataset.value); renderStarRating(); });
+            function buildModesGrid() {
+                let cont = document.getElementById("modesGrid"); if (!cont) return; cont.innerHTML = "";
+                modes.forEach(m => {
+                    let div = document.createElement("div");
+                    div.className = "mode-card" + (currentMode === m.id ? " active" : "");
+                    div.innerHTML = `${m.label}<div class="mode-hint">${m.hint}</div>`;
+                    div.style.setProperty("--c", m.color);
+                    div.onclick = () => {
+                        currentMode = m.id;
+                        document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active"));
+                        div.classList.add("active");
+                        document.getElementById("tipPanel").innerHTML = `💡 ${m.label}: ${m.hint}`;
+                    };
+                    cont.appendChild(div);
                 });
-
-                window.addEventListener("popstate", handleBackButton);
-                history.pushState({ page: "main" }, "");
-            });
-
-            function escapeHtml(str) {
-                return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+                document.getElementById("tipPanel").innerHTML = `💡 ${modes.find(m => m.id === currentMode).label}: ${modes.find(m => m.id === currentMode).hint}`;
             }
+            function renderTemplates() {
+                let cont = document.getElementById("templateGrid"); if (!cont) return;
+                cont.innerHTML = `<div class="template-card" data-url="https://supa.ru">🇷🇺 SUPA<br><small>Баннеры с водяным знаком</small></div><div class="template-card" data-url="https://pixlr.com/ru/">✏️ Pixlr<br><small>Редактор с ИИ</small></div>`;
+                document.querySelectorAll(".template-card").forEach(card => {
+                    card.addEventListener("click", async () => {
+                        let url = card.dataset.url;
+                        if (await customConfirm(`Вы покидаете ВКонтакте и переходите на внешний сайт: ${url}. Продолжить?`)) window.open(url, "_blank");
+                    });
+                });
+            }
+
+            function getTermsText() { return `<div class="legal-text"><p><strong>AI Контент Студия PRO</strong> — генерация качественных текстов для VK.</p><h4>Условия использования</h4><p>Ответственность за сгенерированный контент лежит на пользователе. Бонус начисляется только после полного просмотра рекламы.</p><h4>Контакты</h4><p>Email: ai_content_studio@mail.ru</p></div>`; }
+            function getPrivacyText() { return `<div class="legal-text"><p><strong>Политика конфиденциальности</strong></p><p>Собираем: имя, VK ID (для синхронизации), отзывы. Данные хранятся в VK Storage и не передаются третьим лицам.</p><p>Email: ai_content_studio@mail.ru</p></div>`; }
+            function showLegalDoc(title, content) { document.getElementById("infoTitle").innerText = title; document.getElementById("infoMessage").innerHTML = content; document.getElementById("infoModal").style.display = "flex"; document.body.classList.add("modal-open"); }
+
+            function resetReviewModal() {
+                document.getElementById("reviewName").value = "";
+                document.getElementById("reviewText").value = "";
+                currentStar = 0;
+                renderStars();
+                document.getElementById("reviewNameCounter").innerText = "0/50";
+                document.getElementById("reviewTextCounter").innerText = "0/500";
+                reviewModalDirty = false;
+            }
+            function closeReviewModal() {
+                document.getElementById("reviewModal").style.display = "none";
+                document.body.classList.remove("modal-open");
+                resetReviewModal();
+            }
+
+            // ---------------------------- ОБРАБОТЧИКИ СОБЫТИЙ ----------------------------
+            document.getElementById("acceptTermsBtn")?.addEventListener("click", acceptTerms);
+            document.getElementById("showTermsLink")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("📜 Пользовательское соглашение", getTermsText()); });
+            document.getElementById("showPolicyLink")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("🔒 Политика конфиденциальности", getPrivacyText()); });
+            document.getElementById("generateBtn")?.addEventListener("click", generate);
+            function safeCopy(txt) { navigator.clipboard.writeText(txt).then(() => showToast("✅ Скопировано!")).catch(() => showToast("❌ Не удалось скопировать", true)); }
+            document.getElementById("copyBtn")?.addEventListener("click", () => { let t = document.getElementById("result").innerText; if (t && !t.includes("Введите тему") && !t.includes("Генерация")) safeCopy(t); else showToast("Нет текста для копирования", true); });
+            document.getElementById("rewardsBtn")?.addEventListener("click", handleBonusButton);
+            document.getElementById("shareBtn")?.addEventListener("click", async () => { if (window.vkBridge) await vkBridge.send("VKWebAppShare", { link: location.href }); else showToast("Только в VK", true); });
+            document.getElementById("reviewsBtn")?.addEventListener("click", () => { resetReviewModal(); reviewModalDirty = false; document.getElementById("reviewModal").style.display = "flex"; document.body.classList.add("modal-open"); renderReviews(); });
+            document.getElementById("closeReviewsModal")?.addEventListener("click", async () => { if (reviewModalDirty && !await customConfirm("Закрыть? Данные потеряются.")) return; closeReviewModal(); });
+            document.getElementById("submitReviewBtn")?.addEventListener("click", () => { let name = document.getElementById("reviewName").value.trim(); let text = document.getElementById("reviewText").value.trim(); if (!text) { showToast("Напишите отзыв", true); return; } if (currentStar === 0) { showToast("Поставьте оценку", true); return; } reviews.unshift({ name: name || currentUserName, text: text, star: currentStar, date: new Date().toISOString() }); if (reviews.length > 30) reviews.pop(); saveAllData(); renderReviews(); resetReviewModal(); closeReviewModal(); showToast("❤️ Спасибо за отзыв!"); });
+            document.getElementById("reviewName")?.addEventListener("input", () => { reviewModalDirty = true; document.getElementById("reviewNameCounter").innerText = `${document.getElementById("reviewName").value.length}/50`; });
+            document.getElementById("reviewText")?.addEventListener("input", () => { reviewModalDirty = true; document.getElementById("reviewTextCounter").innerText = `${document.getElementById("reviewText").value.length}/500`; });
+            document.querySelectorAll("#starRating .star").forEach(s => { s.addEventListener("click", () => { currentStar = parseInt(s.dataset.value); renderStars(); reviewModalDirty = true; }); });
+            document.getElementById("startFollowBtn")?.addEventListener("click", generateFollow);
+            document.getElementById("generatePlanBtn")?.addEventListener("click", generatePlan);
+            document.getElementById("generatePostTextBtn")?.addEventListener("click", generatePost);
+            document.getElementById("copyFollowBtn")?.addEventListener("click", () => { let txt = document.getElementById("followResult").textContent; if (txt && txt != "" && !txt.includes("Генерация")) safeCopy(txt); else showToast("Нет результата", true); });
+            document.getElementById("copyPlanBtn")?.addEventListener("click", () => { let txt = document.getElementById("planResult").textContent; if (txt && !txt.includes("Создаём")) safeCopy(txt); else showToast("Нет результата", true); });
+            document.getElementById("copyPostBtn")?.addEventListener("click", () => { let txt = document.getElementById("postText").value; if (txt.trim()) safeCopy(txt); else showToast("Нет текста", true); });
+            document.getElementById("clearHistoryBtn")?.addEventListener("click", async () => { if (historyArr.length === 0) showToast("История пуста", true); else if (await customConfirm("Очистить историю?")) { historyArr = []; await saveAllData(); renderHistory(); showToast("🗑️ Очищено"); } });
+            document.getElementById("clearFollowHistoryBtn")?.addEventListener("click", async () => { if (followHistory.length === 0) showToast("Пусто", true); else if (await customConfirm("Очистить?")) { followHistory = []; await saveAllData(); renderFollowHistory(); showToast("🗑️ Очищено"); } });
+            document.getElementById("clearPlanHistoryBtn")?.addEventListener("click", async () => { if (planHistory.length === 0) showToast("Пусто", true); else if (await customConfirm("Очистить?")) { planHistory = []; await saveAllData(); renderPlanHistory(); showToast("🗑️ Очищено"); } });
+            document.getElementById("clearPostHistoryBtn")?.addEventListener("click", async () => { if (postHistory.length === 0) showToast("Пусто", true); else if (await customConfirm("Очистить?")) { postHistory = []; await saveAllData(); renderPostHistory(); showToast("🗑️ Очищено"); } });
+            document.querySelectorAll(".tab-btn").forEach(btn => { btn.addEventListener("click", () => { let id = btn.dataset.tab; document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active")); document.getElementById(`tab-${id}`).classList.add("active"); if (id === "generator") buildModesGrid(); }); });
+            document.getElementById("footerTerms")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("📜 Пользовательское соглашение", getTermsText()); });
+            document.getElementById("footerPolicy")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("🔒 Политика конфиденциальности", getPrivacyText()); });
+            document.getElementById("closeInfoModal")?.addEventListener("click", () => { document.getElementById("infoModal").style.display = "none"; document.body.classList.remove("modal-open"); });
+            document.getElementById("infoOkBtn")?.addEventListener("click", () => { document.getElementById("infoModal").style.display = "none"; document.body.classList.remove("modal-open"); });
+            window.addEventListener("click", e => { if (e.target === document.getElementById("reviewModal")) closeReviewModal(); if (e.target === document.getElementById("confirmModal")) { document.getElementById("confirmModal").style.display = "none"; document.body.classList.remove("modal-open"); } if (e.target === document.getElementById("infoModal")) { document.getElementById("infoModal").style.display = "none"; document.body.classList.remove("modal-open"); } });
+
+            async function initVK() {
+                if (window.vkBridge) {
+                    try {
+                        await vkBridge.send("VKWebAppInit");
+                        let user = await vkBridge.send("VKWebAppGetUserInfo");
+                        currentUserId = user.id;
+                        currentUserName = user.first_name;
+                        document.getElementById("greetingBlock").innerHTML = `✨ Приветствую, ${escapeHtml(currentUserName)}!<br><span style="font-size:13px;">Что сегодня напишем?</span>`;
+                    } catch (e) { console.warn(e); }
+                } else {
+                    currentUserId = "demo_" + Date.now();
+                    document.getElementById("greetingBlock").innerHTML = `✨ Приветствую! (демо-режим)<br><span style="font-size:13px;">Генерация через API или локально</span>`;
+                }
+                checkOnboard();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVK); else initVK();
         })();
     </script>
 </body>

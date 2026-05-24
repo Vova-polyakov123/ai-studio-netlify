@@ -1,83 +1,85 @@
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const fetch = require('node-fetch');
 
 const app = express();
+app.use(cors());
 app.use(express.json());
+app.use(express.static('.'));
 
-// ========== ВСПОМОГАТЕЛЬНЫЙ ЭНДПОИНТ ДЛЯ ПРЯМОГО ТЕСТА ==========
-app.post('/api/create-payment', async (req, res) => {
-    console.log('\n========== ЗАПРОС НА ПЛАТЁЖ ==========');
-    console.log('Тело запроса:', req.body);
-    const { userId } = req.body;
-    if (!userId) {
-        return res.status(400).json({ error: 'userId required' });
+const KODIK_API_KEY = process.env.KODIK_API_KEY;
+if (!KODIK_API_KEY) {
+    console.error('❌ Нет KODIK_API_KEY в .env');
+    process.exit(1);
+}
+
+// ТОЛЬКО РАБОЧИЕ МОДЕЛИ KODIKROUTER
+const MODELS = ['gemini-2.0-flash-exp', 'gpt-4o-mini', 'claude-3-haiku-20240307'];
+
+app.post('/api/generate', async (req, res) => {
+    const { prompt, system } = req.body;
+    if (!prompt) {
+        return res.status(400).json({ error: 'prompt required' });
     }
 
-    // Берем ключи из окружения (поддерживаем оба варианта)
-    const shopId = process.env.YOOMONEY_SHOP_ID || process.env.YOOKASSA_SHOP_ID;
-    let secretKey = process.env.YOOMONEY_SECRET_KEY || process.env.YOOKASSA_SECRET_KEY;
-    console.log(`🔍 shopId = ${shopId || 'ОТСУТСТВУЕТ'}`);
-    console.log(`🔍 secretKey = ${secretKey ? secretKey.substring(0, 10) + '...' : 'ОТСУТСТВУЕТ'}`);
-    if (!shopId || !secretKey) {
-        return res.status(500).json({ error: 'Ключи не найдены' });
-    }
-
-    const idempotenceKey = `${userId}_${Date.now()}`;
-    const amount = 149.00;
-    const returnUrl = `http://localhost:3000?payment=success`;
-
-    try {
-        const auth = Buffer.from(`${shopId}:${secretKey}`).toString('base64');
-        const response = await fetch('https://api.yoomoney.ru/v3/payments', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Idempotence-Key': idempotenceKey,
-                'Authorization': `Basic ${auth}`
-            },
-            body: JSON.stringify({
-                amount: { value: amount.toFixed(2), currency: 'RUB' },
-                payment_method_data: { type: 'bank_card' },
-                confirmation: { type: 'redirect', return_url: returnUrl },
-                description: `Premium AI test for ${userId}`,
-                metadata: { userId }
-            })
-        });
-
-        const data = await response.json();
-        console.log('📦 Статус ответа:', response.status);
-        console.log('📦 Тело ответа ЮMoney:', JSON.stringify(data, null, 2));
-
-        if (response.ok && data.confirmation?.confirmation_url) {
-            return res.json({ confirmationUrl: data.confirmation.confirmation_url });
-        } else {
-            // Возвращаем подробную ошибку клиенту
-            return res.status(500).json({
-                error: 'Ошибка от ЮMoney',
-                status: response.status,
-                details: data
+    let lastError = null;
+    for (const model of MODELS) {
+        try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 20000);
+            const response = await fetch('https://api.kodikrouter.ru/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${KODIK_API_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: model,
+                    messages: [
+                        { role: 'system', content: system || 'Ты SMM-копирайтер. Пиши ярко, с эмодзи. Не используй * и #.' },
+                        { role: 'user', content: prompt }
+                    ],
+                    max_tokens: 1000,
+                    temperature: 0.7
+                }),
+                signal: controller.signal
             });
-        }
-    } catch (err) {
-        console.error('❌ Исключение:', err);
-        return res.status(500).json({ error: err.message });
-    }
-});
+            clearTimeout(timeout);
 
-// ========== ОСТАЛЬНЫЕ ЭНДПОИНТЫ ДЛЯ РАБОТЫ ПРИЛОЖЕНИЯ ==========
-app.post('/api/generate', (req, res) => {
-    const { theme, mode } = req.body;
-    res.json({ text: `✨ [${mode.toUpperCase()}] ${theme} – сгенерировано нейросетью.` });
+            if (response.ok) {
+                const text = await response.text();
+                if (!text || text.trim() === '') {
+                    throw new Error('Пустой ответ от API');
+                }
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    throw new Error('Невалидный JSON от API');
+                }
+                const content = data.choices?.[0]?.message?.content;
+                if (content) {
+                    const clean = content.replace(/[*#]/g, '');
+                    return res.json({ text: clean });
+                } else {
+                    throw new Error('Нет content в ответе');
+                }
+            } else {
+                const errText = await response.text();
+                console.error(`Модель ${model} ошибка ${response.status}: ${errText.slice(0, 200)}`);
+                lastError = errText;
+            }
+        } catch (e) {
+            console.error(`Модель ${model} исключение:`, e.message);
+            lastError = e.message;
+        }
+    }
+
+    // Если ни одна модель не дала ответ
+    console.error('Все модели провалены:', lastError);
+    res.status(500).json({ error: `AI не отвечает. Попробуйте позже. Последняя ошибка: ${lastError || 'неизвестно'}` });
 });
-app.get('/api/check-premium', (req, res) => res.json({ isPremium: false }));
-app.post('/api/activate-premium', (req, res) => res.json({ success: true }));
-app.use(express.static(__dirname));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`✅ Сервер запущен на http://localhost:${PORT}`);
-    const shop = process.env.YOOMONEY_SHOP_ID || process.env.YOOKASSA_SHOP_ID;
-    if (!shop) console.warn('⚠️ Ключи не заданы');
-    else console.log(`💰 Ключи найдены (shopId: ${shop})`);
-});
+app.listen(PORT, () => console.log(`✅ Сервер запущен на порту ${PORT}, ключ установлен`));
