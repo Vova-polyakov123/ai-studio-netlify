@@ -1,13 +1,17 @@
 export default async function handler(req, res) {
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method not allowed' });
+    }
     const { prompt, system } = req.body;
-    if (!prompt) return res.status(400).json({ error: 'No prompt' });
-
+    if (!prompt) {
+        return res.status(400).json({ error: 'No prompt' });
+    }
     const KODIK_API_KEY = process.env.KODIK_API_KEY;
-    if (!KODIK_API_KEY) return res.status(500).json({ error: 'API key missing' });
-
+    if (!KODIK_API_KEY) {
+        return res.status(500).json({ error: 'API key not set on Vercel' });
+    }
     try {
-        const resp = await fetch('https://kodikrouter.ru/api/v1/chat/completions', {
+        const response = await fetch('https://kodikrouter.ru/api/v1/chat/completions', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -23,13 +27,13 @@ export default async function handler(req, res) {
                 max_tokens: 1000
             })
         });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
         const text = data.choices?.[0]?.message?.content;
         if (!text) throw new Error('Empty response');
-        res.status(200).json({ text: text.replace(/[*#]/g, '') });
+        return res.status(200).json({ text: text.replace(/[*#]/g, '') });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: err.message });
+        return res.status(500).json({ error: err.message });
     }
 }
