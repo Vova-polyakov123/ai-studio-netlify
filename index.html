@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-    <title>AI Контент Студия PRO — KodikRouter + Vercel</title>
+    <title>AI Контент Студия PRO — через KodikRouter</title>
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
     <style>
         * {
@@ -769,7 +769,6 @@
 
     <script>
         (function () {
-            // ---------------------------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ----------------------------
             let currentUserId = null;
             let currentUserName = "Пользователь";
             let bonusGenerations = 10;
@@ -791,63 +790,22 @@
                 { id: "business", label: "Бизнес", hint: "Оффер B2B", color: "#2c3e50", instruction: "деловой пост с оффером." }
             ];
 
-            // ---------------------------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------------------------
             function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
-            function showToast(msg, isErr = false) {
-                let t = document.getElementById("toastMsg");
-                t.textContent = msg;
-                t.style.opacity = "1";
-                t.style.background = isErr ? "#b91c1c" : "#1e2a32";
-                setTimeout(() => t.style.opacity = "0", 3000);
-            }
-            function customConfirm(msg) {
-                return new Promise(resolve => {
-                    let modal = document.getElementById("confirmModal");
-                    document.getElementById("confirmMessage").innerText = msg;
-                    modal.style.display = "flex";
-                    document.body.classList.add("modal-open");
-                    let yes = () => { modal.style.display = "none"; document.body.classList.remove("modal-open"); resolve(true); };
-                    let no = () => { modal.style.display = "none"; document.body.classList.remove("modal-open"); resolve(false); };
-                    document.getElementById("confirmYes").onclick = yes;
-                    document.getElementById("confirmNo").onclick = no;
-                    modal.onclick = e => { if (e.target === modal) no(); };
-                });
-            }
+            function showToast(msg, isErr = false) { let t = document.getElementById("toastMsg"); t.textContent = msg; t.style.opacity = "1"; t.style.background = isErr ? "#b91c1c" : "#1e2a32"; setTimeout(() => t.style.opacity = "0", 3000); }
+            function customConfirm(msg) { return new Promise(resolve => { let modal = document.getElementById("confirmModal"); document.getElementById("confirmMessage").innerText = msg; modal.style.display = "flex"; document.body.classList.add("modal-open"); let yes = () => { modal.style.display = "none"; document.body.classList.remove("modal-open"); resolve(true); }; let no = () => { modal.style.display = "none"; document.body.classList.remove("modal-open"); resolve(false); }; document.getElementById("confirmYes").onclick = yes; document.getElementById("confirmNo").onclick = no; modal.onclick = e => { if (e.target === modal) no(); }; }); }
             function isValidPrompt(t) { return t.trim().length > 0; }
 
-            // ---------------------------- VK STORAGE ----------------------------
-            async function storageGet(key) {
-                let fk = currentUserId ? `${key}_${currentUserId}` : key;
-                if (window.vkBridge) {
-                    try {
-                        let r = await vkBridge.send("VKWebAppStorageGet", { keys: [fk] });
-                        return r.keys[0]?.value || null;
-                    } catch (e) { return localStorage.getItem(fk); }
-                } else return localStorage.getItem(fk);
-            }
-            async function storageSet(key, val) {
-                let fk = currentUserId ? `${key}_${currentUserId}` : key;
-                if (window.vkBridge) {
-                    try { await vkBridge.send("VKWebAppStorageSet", { key: fk, value: String(val) }); }
-                    catch (e) { localStorage.setItem(fk, val); }
-                } else localStorage.setItem(fk, val);
-            }
+            async function storageGet(key) { let fk = currentUserId ? `${key}_${currentUserId}` : key; if (window.vkBridge) { try { let r = await vkBridge.send("VKWebAppStorageGet", { keys: [fk] }); return r.keys[0]?.value || null; } catch (e) { return localStorage.getItem(fk); } } else return localStorage.getItem(fk); }
+            async function storageSet(key, val) { let fk = currentUserId ? `${key}_${currentUserId}` : key; if (window.vkBridge) { try { await vkBridge.send("VKWebAppStorageSet", { key: fk, value: String(val) }); } catch (e) { localStorage.setItem(fk, val); } } else localStorage.setItem(fk, val); }
 
-            // ---------------------------- ЗАГРУЗКА / СОХРАНЕНИЕ ----------------------------
             async function loadAllData() {
-                let b = await storageGet("bonus");
-                bonusGenerations = b ? parseInt(b) : 10;
+                let b = await storageGet("bonus"); bonusGenerations = b ? parseInt(b) : 10;
                 historyArr = JSON.parse(await storageGet("history") || "[]");
                 reviews = JSON.parse(await storageGet("reviews") || "[]");
                 followHistory = JSON.parse(await storageGet("followHistory") || "[]");
                 planHistory = JSON.parse(await storageGet("planHistory") || "[]");
                 postHistory = JSON.parse(await storageGet("postHistory") || "[]");
-                updateBonusDisplay();
-                renderHistory();
-                renderFollowHistory();
-                renderPlanHistory();
-                renderPostHistory();
-                renderReviews();
+                updateBonusDisplay(); renderHistory(); renderFollowHistory(); renderPlanHistory(); renderPostHistory(); renderReviews();
             }
             async function saveAllData() {
                 await storageSet("bonus", bonusGenerations.toString());
@@ -857,18 +815,10 @@
                 await storageSet("planHistory", JSON.stringify(planHistory.slice(0, 20)));
                 await storageSet("postHistory", JSON.stringify(postHistory.slice(0, 20)));
             }
-            function updateBonusDisplay() {
-                let btn = document.getElementById("rewardsBtn");
-                if (btn) btn.innerHTML = `🎁 Бонус (${bonusGenerations})`;
-            }
-            async function addBonus(amt) {
-                bonusGenerations += amt;
-                await saveAllData();
-                updateBonusDisplay();
-                showToast(`🎉 +${amt} генераций! Теперь ${bonusGenerations}`);
-            }
+            function updateBonusDisplay() { let btn = document.getElementById("rewardsBtn"); if (btn) btn.innerHTML = `🎁 Бонус (${bonusGenerations})`; }
+            async function addBonus(amt) { bonusGenerations += amt; await saveAllData(); updateBonusDisplay(); showToast(`🎉 +${amt} генераций! Теперь ${bonusGenerations}`); }
 
-            // ========== ГЛАВНАЯ ФУНКЦИЯ – СНАЧАЛА API, ПОТОМ ЛОКАЛЬНЫЙ FALLBACK ==========
+            // ==================== ГЛАВНАЯ ФУНКЦИЯ ГЕНЕРАЦИИ — ТОЛЬКО API ====================
             async function smartGenerate(prompt, system) {
                 try {
                     const res = await fetch('/api/generate', {
@@ -876,19 +826,20 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ prompt, system })
                     });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    if (!res.ok) {
+                        const errorText = await res.text();
+                        throw new Error(`HTTP ${res.status}: ${errorText}`);
+                    }
                     const data = await res.json();
-                    if (data.text) return data.text;
-                    throw new Error('No text');
+                    if (!data.text) throw new Error('Ответ API не содержит text');
+                    return data.text;
                 } catch (e) {
-                    console.warn('API error, fallback to local:', e);
-                    // локальная генерация (работает всегда)
-                    const topic = (prompt.match(/Тема:\s*(.*)/i) || [])[1] || "тема";
-                    return `✨ [Локальная генерация] Тема: ${topic}\n\n🔥 ${topic.toUpperCase()} — ваш ключ к успеху! Используйте AI Контент Студию.`;
+                    console.error('API error:', e);
+                    // Никакой локальной генерации! Только ошибка.
+                    throw new Error(`❌ Ошибка подключения к AI. Проверьте, что API-ключ на Vercel установлен и серверная функция работает. Детали: ${e.message}`);
                 }
             }
 
-            // ---------------------------- БОНУСЫ ----------------------------
             async function useBonus() {
                 if (bonusGenerations > 0) {
                     bonusGenerations--;
@@ -944,22 +895,15 @@
                 else showToast("Реклама не досмотрена – бонус не получен", true);
             }
 
-            // ---------------------------- ГЕНЕРАТОРЫ (вызывают smartGenerate) ----------------------------
+            // Генератор текста
             async function generate() {
                 let inp = document.getElementById("input"), theme = inp.value.trim();
                 if (!theme) { showToast("Введите тему", true); return; }
                 if (!isValidPrompt(theme)) { showToast("Введите корректную тему", true); return; }
-
                 let ok = await useBonus();
                 if (!ok) { document.getElementById("result").innerText = "❌ Недостаточно генераций."; return; }
-
-                isGenerating = true;
-                let btn = document.getElementById("generateBtn");
-                btn.disabled = true;
-                btn.innerText = "⏳ Генерация...";
-                let resDiv = document.getElementById("result");
-                resDiv.innerText = "🧠 ИИ думает...";
-
+                isGenerating = true; let btn = document.getElementById("generateBtn"); btn.disabled = true; btn.innerText = "⏳ Генерация...";
+                let resDiv = document.getElementById("result"); resDiv.innerText = "🧠 ИИ думает...";
                 try {
                     let mode = modes.find(m => m.id === currentMode);
                     let prompt = `Тема: ${theme}\nЗадача: ${mode.instruction}`;
@@ -969,16 +913,17 @@
                     resDiv.textContent = text;
                     historyArr.unshift({ question: theme, answer: text, date: new Date().toLocaleString() });
                     if (historyArr.length > 30) historyArr.pop();
-                    await saveAllData();
-                    renderHistory();
-                    showToast("✅ Текст сгенерирован");
+                    await saveAllData(); renderHistory();
+                    showToast("✅ Текст сгенерирован через API");
                 } catch (e) {
-                    resDiv.innerText = "❌ Ошибка генерации.";
+                    resDiv.innerText = e.message;
                     showToast(e.message, true);
+                    // Возвращаем бонус, так как генерация не удалась
+                    bonusGenerations++;
+                    await saveAllData();
+                    updateBonusDisplay();
                 } finally {
-                    isGenerating = false;
-                    btn.disabled = false;
-                    btn.innerText = "✨ Сгенерировать";
+                    isGenerating = false; btn.disabled = false; btn.innerText = "✨ Сгенерировать";
                 }
             }
 
@@ -987,18 +932,10 @@
                 let target = document.getElementById("followTarget").value.trim();
                 let format = document.getElementById("followFormat").value;
                 if (!kw && !target) { showToast("Заполните хотя бы одно поле", true); return; }
-
                 let ok = await useBonus();
                 if (!ok) { showToast("Недостаточно генераций", true); return; }
-
-                isGeneratingFollow = true;
-                let btn = document.getElementById("startFollowBtn");
-                btn.disabled = true;
-                btn.innerText = "⏳ ...";
-                let resDiv = document.getElementById("followResult");
-                resDiv.style.display = "block";
-                resDiv.textContent = "🧠 Генерация...";
-
+                isGeneratingFollow = true; let btn = document.getElementById("startFollowBtn"); btn.disabled = true; btn.innerText = "⏳ ...";
+                let resDiv = document.getElementById("followResult"); resDiv.style.display = "block"; resDiv.textContent = "🧠 Генерация...";
                 try {
                     let prompt = `Составь стратегию массфоловинга для VK. Ключевые слова: ${kw || "не указаны"}. Целевая аудитория: ${target || "не указана"}. Дай 8-10 конкретных рекомендаций.`;
                     let text = await smartGenerate(prompt, "");
@@ -1006,11 +943,9 @@
                     else if (format === 'numbered') { let num = 1; text = text.split('\n').map(l => l.trim() ? `${num++}. ${l}` : l).join('\n'); }
                     resDiv.textContent = text;
                     followHistory.unshift({ input: `${kw}|${target}`, result: text, date: new Date().toLocaleString() });
-                    if (followHistory.length > 20) followHistory.pop();
-                    await saveAllData();
-                    renderFollowHistory();
+                    if (followHistory.length > 20) followHistory.pop(); await saveAllData(); renderFollowHistory();
                     showToast("✅ Стратегия готова");
-                } catch (e) { resDiv.textContent = "❌ Ошибка"; showToast(e.message, true); }
+                } catch (e) { resDiv.textContent = e.message; showToast(e.message, true); bonusGenerations++; await saveAllData(); updateBonusDisplay(); }
                 finally { btn.disabled = false; btn.innerText = "🚀 Сформировать стратегию"; isGeneratingFollow = false; }
             }
 
@@ -1018,18 +953,10 @@
                 let niche = document.getElementById("planNiche").value.trim();
                 let format = document.getElementById("planFormat").value;
                 if (!niche) { showToast("Укажите нишу", true); return; }
-
                 let ok = await useBonus();
                 if (!ok) { showToast("Недостаточно генераций", true); return; }
-
-                isGeneratingPlan = true;
-                let btn = document.getElementById("generatePlanBtn");
-                btn.disabled = true;
-                btn.innerText = "⏳ ...";
-                let resDiv = document.getElementById("planResult");
-                resDiv.style.display = "block";
-                resDiv.textContent = "📊 Создаём план...";
-
+                isGeneratingPlan = true; let btn = document.getElementById("generatePlanBtn"); btn.disabled = true; btn.innerText = "⏳ ...";
+                let resDiv = document.getElementById("planResult"); resDiv.style.display = "block"; resDiv.textContent = "📊 Создаём план...";
                 try {
                     let prompt = `Составь контент-план на неделю для ниши "${niche}" в VK. Для каждого дня: тема, тип поста, идея. Будь креативен и конкретен.`;
                     let text = await smartGenerate(prompt, "");
@@ -1037,202 +964,49 @@
                     else if (format === 'numbered') { let num = 1; text = text.split('\n').map(l => l.trim() ? `${num++}. ${l}` : l).join('\n'); }
                     resDiv.textContent = text;
                     planHistory.unshift({ input: niche, result: text, date: new Date().toLocaleString() });
-                    if (planHistory.length > 20) planHistory.pop();
-                    await saveAllData();
-                    renderPlanHistory();
+                    if (planHistory.length > 20) planHistory.pop(); await saveAllData(); renderPlanHistory();
                     showToast("✅ Контент-план создан");
-                } catch (e) { resDiv.textContent = "❌ Ошибка"; showToast(e.message, true); }
+                } catch (e) { resDiv.textContent = e.message; showToast(e.message, true); bonusGenerations++; await saveAllData(); updateBonusDisplay(); }
                 finally { btn.disabled = false; btn.innerText = "📅 Создать контент-план"; isGeneratingPlan = false; }
             }
 
             async function generatePost() {
                 let topic = document.getElementById("postTopic").value.trim();
                 if (!topic) { showToast("Введите тему поста", true); return; }
-
                 let ok = await useBonus();
                 if (!ok) { showToast("Недостаточно генераций", true); return; }
-
-                isGeneratingPost = true;
-                let btn = document.getElementById("generatePostTextBtn");
-                btn.disabled = true;
-                btn.innerText = "⏳ ...";
-                let textarea = document.getElementById("postText");
-                textarea.value = "🧠 Генерация...";
-
+                isGeneratingPost = true; let btn = document.getElementById("generatePostTextBtn"); btn.disabled = true; btn.innerText = "⏳ ...";
+                let textarea = document.getElementById("postText"); textarea.value = "🧠 Генерация...";
                 try {
                     let prompt = `Напиши креативный пост для VK на тему "${topic}". Используй эмодзи, короткие предложения, вовлекай аудиторию. Длина: 300-500 символов.`;
                     let text = await smartGenerate(prompt, "");
                     textarea.value = text;
                     postHistory.unshift({ input: topic, result: text, date: new Date().toLocaleString() });
-                    if (postHistory.length > 20) postHistory.pop();
-                    await saveAllData();
-                    renderPostHistory();
+                    if (postHistory.length > 20) postHistory.pop(); await saveAllData(); renderPostHistory();
                     showToast("✅ Пост готов");
-                } catch (e) { textarea.value = "❌ Ошибка"; showToast(e.message, true); }
+                } catch (e) { textarea.value = e.message; showToast(e.message, true); bonusGenerations++; await saveAllData(); updateBonusDisplay(); }
                 finally { btn.disabled = false; btn.innerText = "✨ Сгенерировать текст"; isGeneratingPost = false; }
             }
 
-            // ---------------------------- ОТРИСОВКА ИСТОРИИ, ОТЗЫВОВ, ШАБЛОНОВ ----------------------------
-            function renderHistory() {
-                let c = document.getElementById("historyList");
-                if (!c) return;
-                if (!historyArr.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
-                let html = "";
-                historyArr.forEach((h, i) => {
-                    html += `<div class="history-item" data-idx="${i}"><div>❓ ${escapeHtml(h.question.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.answer.substring(0, 80))}...</div></div>`;
-                });
-                c.innerHTML = html;
-                document.querySelectorAll('#historyList .history-item').forEach(el => {
-                    el.addEventListener('click', () => {
-                        let idx = el.dataset.idx;
-                        if (historyArr[idx]) {
-                            document.getElementById("input").value = historyArr[idx].question;
-                            document.getElementById("result").textContent = historyArr[idx].answer;
-                            showToast("📋 Загружено");
-                        }
-                    });
-                });
-            }
-            function renderFollowHistory() {
-                let c = document.getElementById("followHistoryList");
-                if (!c) return;
-                if (!followHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
-                let html = "";
-                followHistory.forEach((h, i) => {
-                    html += `<div class="history-item" data-follow-idx="${i}"><div>📌 ${escapeHtml(h.input.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`;
-                });
-                c.innerHTML = html;
-                document.querySelectorAll('[data-follow-idx]').forEach(el => {
-                    el.addEventListener('click', () => {
-                        let idx = el.dataset.followIdx;
-                        if (followHistory[idx]) document.getElementById("followResult").textContent = followHistory[idx].result;
-                    });
-                });
-            }
-            function renderPlanHistory() {
-                let c = document.getElementById("planHistoryList");
-                if (!c) return;
-                if (!planHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
-                let html = "";
-                planHistory.forEach((h, i) => {
-                    html += `<div class="history-item" data-plan-idx="${i}"><div>📅 ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`;
-                });
-                c.innerHTML = html;
-                document.querySelectorAll('[data-plan-idx]').forEach(el => {
-                    el.addEventListener('click', () => {
-                        let idx = el.dataset.planIdx;
-                        if (planHistory[idx]) document.getElementById("planResult").textContent = planHistory[idx].result;
-                    });
-                });
-            }
-            function renderPostHistory() {
-                let c = document.getElementById("postHistoryList");
-                if (!c) return;
-                if (!postHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; }
-                let html = "";
-                postHistory.forEach((h, i) => {
-                    html += `<div class="history-item" data-post-idx="${i}"><div>✏️ ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`;
-                });
-                c.innerHTML = html;
-                document.querySelectorAll('[data-post-idx]').forEach(el => {
-                    el.addEventListener('click', () => {
-                        let idx = el.dataset.postIdx;
-                        if (postHistory[idx]) document.getElementById("postText").value = postHistory[idx].result;
-                    });
-                });
-            }
-            function renderReviews() {
-                let c = document.getElementById("reviewsList");
-                if (!c) return;
-                if (!reviews.length) { c.innerHTML = "<p>✨ Нет отзывов. Будьте первым!</p>"; return; }
-                let html = "";
-                reviews.forEach(r => {
-                    let stars = "";
-                    for (let i = 1; i <= 5; i++) stars += i <= r.star ? "★" : "☆";
-                    html += `<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><b>${escapeHtml(r.name)}</b> <span style="color:gold;">${stars}</span></div><div style="margin-bottom:12px;">${escapeHtml(r.text)}</div><hr>`;
-                });
-                c.innerHTML = html;
-            }
-            function renderStars() {
-                document.querySelectorAll("#starRating .star").forEach(s => {
-                    if (parseInt(s.dataset.value) <= currentStar) s.classList.add("selected");
-                    else s.classList.remove("selected");
-                });
-            }
+            // Отрисовка истории и прочее (без изменений)
+            function renderHistory() { let c = document.getElementById("historyList"); if (!c) return; if (!historyArr.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; historyArr.forEach((h, i) => { html += `<div class="history-item" data-idx="${i}"><div>❓ ${escapeHtml(h.question.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.answer.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('#historyList .history-item').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.idx; if (historyArr[idx]) { document.getElementById("input").value = historyArr[idx].question; document.getElementById("result").textContent = historyArr[idx].answer; showToast("📋 Загружено"); } }); }); }
+            function renderFollowHistory() { let c = document.getElementById("followHistoryList"); if (!c) return; if (!followHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; followHistory.forEach((h, i) => { html += `<div class="history-item" data-follow-idx="${i}"><div>📌 ${escapeHtml(h.input.substring(0, 60))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('[data-follow-idx]').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.followIdx; if (followHistory[idx]) document.getElementById("followResult").textContent = followHistory[idx].result; }); }); }
+            function renderPlanHistory() { let c = document.getElementById("planHistoryList"); if (!c) return; if (!planHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; planHistory.forEach((h, i) => { html += `<div class="history-item" data-plan-idx="${i}"><div>📅 ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('[data-plan-idx]').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.planIdx; if (planHistory[idx]) document.getElementById("planResult").textContent = planHistory[idx].result; }); }); }
+            function renderPostHistory() { let c = document.getElementById("postHistoryList"); if (!c) return; if (!postHistory.length) { c.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>"; return; } let html = ""; postHistory.forEach((h, i) => { html += `<div class="history-item" data-post-idx="${i}"><div>✏️ ${escapeHtml(h.input.substring(0, 50))}</div><div class="history-preview">${escapeHtml(h.result.substring(0, 80))}...</div></div>`; }); c.innerHTML = html; document.querySelectorAll('[data-post-idx]').forEach(el => { el.addEventListener('click', () => { let idx = el.dataset.postIdx; if (postHistory[idx]) document.getElementById("postText").value = postHistory[idx].result; }); }); }
+            function renderReviews() { let c = document.getElementById("reviewsList"); if (!c) return; if (!reviews.length) { c.innerHTML = "<p>✨ Нет отзывов. Будьте первым!</p>"; return; } let html = ""; reviews.forEach(r => { let stars = ""; for (let i = 1; i <= 5; i++) stars += i <= r.star ? "★" : "☆"; html += `<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><b>${escapeHtml(r.name)}</b> <span style="color:gold;">${stars}</span></div><div style="margin-bottom:12px;">${escapeHtml(r.text)}</div><hr>`; }); c.innerHTML = html; }
+            function renderStars() { document.querySelectorAll("#starRating .star").forEach(s => { if (parseInt(s.dataset.value) <= currentStar) s.classList.add("selected"); else s.classList.remove("selected"); }); }
 
-            // ---------------------------- ОНБОРДИНГ И ИНИЦИАЛИЗАЦИЯ ----------------------------
-            async function acceptTerms() {
-                await storageSet("onboarded", "true");
-                document.getElementById("onboard").style.display = "none";
-                document.getElementById("appContainer").style.display = "block";
-                document.querySelector(".topStatus").style.display = "block";
-                document.getElementById("flyingRobotWrapper").style.display = "block";
-                await loadAllData();
-                buildModesGrid();
-                renderTemplates();
-                showToast(`🎉 Добро пожаловать! У вас ${bonusGenerations} генераций.`);
-            }
-            async function checkOnboard() {
-                let val = await storageGet("onboarded");
-                if (val === "true") {
-                    document.getElementById("onboard").style.display = "none";
-                    document.getElementById("appContainer").style.display = "block";
-                    document.querySelector(".topStatus").style.display = "block";
-                    document.getElementById("flyingRobotWrapper").style.display = "block";
-                    await loadAllData();
-                    buildModesGrid();
-                    renderTemplates();
-                    showToast(`✨ С возвращением! У вас ${bonusGenerations} генераций.`);
-                } else { document.getElementById("onboard").style.display = "flex"; }
-            }
-            function buildModesGrid() {
-                let cont = document.getElementById("modesGrid"); if (!cont) return; cont.innerHTML = "";
-                modes.forEach(m => {
-                    let div = document.createElement("div");
-                    div.className = "mode-card" + (currentMode === m.id ? " active" : "");
-                    div.innerHTML = `${m.label}<div class="mode-hint">${m.hint}</div>`;
-                    div.style.setProperty("--c", m.color);
-                    div.onclick = () => {
-                        currentMode = m.id;
-                        document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active"));
-                        div.classList.add("active");
-                        document.getElementById("tipPanel").innerHTML = `💡 ${m.label}: ${m.hint}`;
-                    };
-                    cont.appendChild(div);
-                });
-                document.getElementById("tipPanel").innerHTML = `💡 ${modes.find(m => m.id === currentMode).label}: ${modes.find(m => m.id === currentMode).hint}`;
-            }
-            function renderTemplates() {
-                let cont = document.getElementById("templateGrid"); if (!cont) return;
-                cont.innerHTML = `<div class="template-card" data-url="https://supa.ru">🇷🇺 SUPA<br><small>Баннеры с водяным знаком</small></div><div class="template-card" data-url="https://pixlr.com/ru/">✏️ Pixlr<br><small>Редактор с ИИ</small></div>`;
-                document.querySelectorAll(".template-card").forEach(card => {
-                    card.addEventListener("click", async () => {
-                        let url = card.dataset.url;
-                        if (await customConfirm(`Вы покидаете ВКонтакте и переходите на внешний сайт: ${url}. Продолжить?`)) window.open(url, "_blank");
-                    });
-                });
-            }
-
-            function getTermsText() { return `<div class="legal-text"><p><strong>AI Контент Студия PRO</strong> — генерация качественных текстов для VK.</p><h4>Условия использования</h4><p>Ответственность за сгенерированный контент лежит на пользователе. Бонус начисляется только после полного просмотра рекламы.</p><h4>Контакты</h4><p>Email: ai_content_studio@mail.ru</p></div>`; }
+            async function acceptTerms() { await storageSet("onboarded", "true"); document.getElementById("onboard").style.display = "none"; document.getElementById("appContainer").style.display = "block"; document.querySelector(".topStatus").style.display = "block"; document.getElementById("flyingRobotWrapper").style.display = "block"; await loadAllData(); buildModesGrid(); renderTemplates(); showToast(`🎉 Добро пожаловать! У вас ${bonusGenerations} генераций.`); }
+            async function checkOnboard() { let val = await storageGet("onboarded"); if (val === "true") { document.getElementById("onboard").style.display = "none"; document.getElementById("appContainer").style.display = "block"; document.querySelector(".topStatus").style.display = "block"; document.getElementById("flyingRobotWrapper").style.display = "block"; await loadAllData(); buildModesGrid(); renderTemplates(); showToast(`✨ С возвращением! У вас ${bonusGenerations} генераций.`); } else { document.getElementById("onboard").style.display = "flex"; } }
+            function buildModesGrid() { let cont = document.getElementById("modesGrid"); if (!cont) return; cont.innerHTML = ""; modes.forEach(m => { let div = document.createElement("div"); div.className = "mode-card" + (currentMode === m.id ? " active" : ""); div.innerHTML = `${m.label}<div class="mode-hint">${m.hint}</div>`; div.style.setProperty("--c", m.color); div.onclick = () => { currentMode = m.id; document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active")); div.classList.add("active"); document.getElementById("tipPanel").innerHTML = `💡 ${m.label}: ${m.hint}`; }; cont.appendChild(div); }); document.getElementById("tipPanel").innerHTML = `💡 ${modes.find(m => m.id === currentMode).label}: ${modes.find(m => m.id === currentMode).hint}`; }
+            function renderTemplates() { let cont = document.getElementById("templateGrid"); if (!cont) return; cont.innerHTML = `<div class="template-card" data-url="https://supa.ru">🇷🇺 SUPA<br><small>Баннеры с водяным знаком</small></div><div class="template-card" data-url="https://pixlr.com/ru/">✏️ Pixlr<br><small>Редактор с ИИ</small></div>`; document.querySelectorAll(".template-card").forEach(card => { card.addEventListener("click", async () => { let url = card.dataset.url; if (await customConfirm(`Вы покидаете ВКонтакте и переходите на внешний сайт: ${url}. Продолжить?`)) window.open(url, "_blank"); }); }); }
+            function getTermsText() { return `<div class="legal-text"><p><strong>AI Контент Студия PRO</strong> — генерация через KodikRouter.</p><h4>Условия</h4><p>Ответственность за контент лежит на пользователе. Бонус начисляется только после полного просмотра рекламы.</p><h4>Контакты</h4><p>Email: ai_content_studio@mail.ru</p></div>`; }
             function getPrivacyText() { return `<div class="legal-text"><p><strong>Политика конфиденциальности</strong></p><p>Собираем: имя, VK ID (для синхронизации), отзывы. Данные хранятся в VK Storage и не передаются третьим лицам.</p><p>Email: ai_content_studio@mail.ru</p></div>`; }
             function showLegalDoc(title, content) { document.getElementById("infoTitle").innerText = title; document.getElementById("infoMessage").innerHTML = content; document.getElementById("infoModal").style.display = "flex"; document.body.classList.add("modal-open"); }
+            function resetReviewModal() { document.getElementById("reviewName").value = ""; document.getElementById("reviewText").value = ""; currentStar = 0; renderStars(); document.getElementById("reviewNameCounter").innerText = "0/50"; document.getElementById("reviewTextCounter").innerText = "0/500"; reviewModalDirty = false; }
+            function closeReviewModal() { document.getElementById("reviewModal").style.display = "none"; document.body.classList.remove("modal-open"); resetReviewModal(); }
 
-            function resetReviewModal() {
-                document.getElementById("reviewName").value = "";
-                document.getElementById("reviewText").value = "";
-                currentStar = 0;
-                renderStars();
-                document.getElementById("reviewNameCounter").innerText = "0/50";
-                document.getElementById("reviewTextCounter").innerText = "0/500";
-                reviewModalDirty = false;
-            }
-            function closeReviewModal() {
-                document.getElementById("reviewModal").style.display = "none";
-                document.body.classList.remove("modal-open");
-                resetReviewModal();
-            }
-
-            // ---------------------------- ОБРАБОТЧИКИ СОБЫТИЙ ----------------------------
+            // Обработчики событий
             document.getElementById("acceptTermsBtn")?.addEventListener("click", acceptTerms);
             document.getElementById("showTermsLink")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("📜 Пользовательское соглашение", getTermsText()); });
             document.getElementById("showPolicyLink")?.addEventListener("click", e => { e.preventDefault(); showLegalDoc("🔒 Политика конфиденциальности", getPrivacyText()); });
@@ -1266,17 +1040,8 @@
 
             async function initVK() {
                 if (window.vkBridge) {
-                    try {
-                        await vkBridge.send("VKWebAppInit");
-                        let user = await vkBridge.send("VKWebAppGetUserInfo");
-                        currentUserId = user.id;
-                        currentUserName = user.first_name;
-                        document.getElementById("greetingBlock").innerHTML = `✨ Приветствую, ${escapeHtml(currentUserName)}!<br><span style="font-size:13px;">Что сегодня напишем?</span>`;
-                    } catch (e) { console.warn(e); }
-                } else {
-                    currentUserId = "demo_" + Date.now();
-                    document.getElementById("greetingBlock").innerHTML = `✨ Приветствую! (демо-режим)<br><span style="font-size:13px;">Генерация через API или локально</span>`;
-                }
+                    try { await vkBridge.send("VKWebAppInit"); let user = await vkBridge.send("VKWebAppGetUserInfo"); currentUserId = user.id; currentUserName = user.first_name; document.getElementById("greetingBlock").innerHTML = `✨ Приветствую, ${escapeHtml(currentUserName)}!<br><span style="font-size:13px;">Что сегодня напишем?</span>`; } catch (e) { console.warn(e); }
+                } else { currentUserId = "demo_" + Date.now(); document.getElementById("greetingBlock").innerHTML = `✨ Приветствую! (демо-режим)<br><span style="font-size:13px;">Генерация через API (проверь ключ)</span>`; }
                 checkOnboard();
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVK); else initVK();
