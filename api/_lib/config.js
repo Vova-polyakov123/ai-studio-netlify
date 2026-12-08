@@ -12,10 +12,10 @@ function number(value, fallback) {
 
 export const config = {
     kodikApiKey: process.env.KODIK_API_KEY || '',
-    kodikBaseUrl: process.env.KODIK_BASE_URL || 'https://kodikrouter.ru/api/v1/chat/completions',
+    kodikBaseUrl: process.env.KODIK_BASE_URL || 'https://api.kodikrouter.ru/v1/chat/completions',
     models: list(process.env.KODIK_MODELS).length
         ? list(process.env.KODIK_MODELS)
-        : ['openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'google/gemini-2.0-flash'],
+        : ['openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'google/gemini-2.5-flash'],
     maxTokens: number(process.env.AI_MAX_TOKENS, 1000),
     temperature: number(process.env.AI_TEMPERATURE, 0.8),
     timeoutMs: number(process.env.AI_TIMEOUT_MS, 12000),

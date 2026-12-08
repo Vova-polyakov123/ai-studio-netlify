@@ -32,7 +32,7 @@ npm run check            # синтаксис всех JS-файлов
 | Переменная | Обязательна | Назначение |
 |---|---|---|
 | `KODIK_API_KEY` | да | Ключ KodikRouter. Только на сервере. |
-| `KODIK_BASE_URL` | нет | Эндпоинт API (по умолчанию `https://kodikrouter.ru/api/v1/chat/completions`). |
+| `KODIK_BASE_URL` | нет | Эндпоинт API (по умолчанию `https://api.kodikrouter.ru/v1/chat/completions`). |
 | `KODIK_MODELS` | нет | Список моделей через запятую, перебираются по порядку. |
 | `VK_APP_SECRET` | рекомендуется | Секрет VK-приложения. Включает проверку подписи launch-параметров. |
 | `SUPABASE_URL` | нет | Включает серверный учёт бонусов. |
