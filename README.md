@@ -98,6 +98,8 @@ public/index.html          разметка
 public/styles.css          стили
 public/app.js              клиентская логика
 public/payment-close.html  экран возврата после оплаты
+public/vk-bridge.min.js    VK Bridge 3.1.0 (локальная копия, без внешнего CDN)
+public/robot.png           локальная иконка робота
 server.js                  локальный Express-сервер
 api/generate.js            генерация текста
 api/health.js              состояние сервера (без секретов)

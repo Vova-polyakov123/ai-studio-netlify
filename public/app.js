@@ -259,6 +259,7 @@
         for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const startedAt = Date.now();
 
             try {
                 response = await fetch('/api/generate', {
@@ -281,8 +282,10 @@
                 clearTimeout(timer);
             }
 
-            // Кратковременные сбои платформы или AI — одна повторная попытка.
-            if ((response.status === 502 || response.status === 503 || response.status === 504) && attempt < maxAttempts) {
+            // Быстрый сбой (AI/платформа) — повторяем сразу. Долгий таймаут
+            // повторять бессмысленно: пользователь и так уже ждал.
+            const failedFast = Date.now() - startedAt < 3000;
+            if (failedFast && [502, 503, 504].includes(response.status) && attempt < maxAttempts) {
                 await delay(700);
                 continue;
             }

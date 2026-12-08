@@ -5,17 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
     <title>AI Контент Студия PRO</title>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' data: https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data:; frame-src https://vk.com https://*.vk.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://unpkg.com/@vkontakte/vk-bridge@3.1.0/dist/browser.min.js" integrity="sha384-iiQRsgrJWKnarCly8fu5uFGwb9Rf9FcRWUOJSWEMqoPFe9FVsoo9xMgv6W/9knQz" crossorigin="anonymous"></script>
+    <script src="vk-bridge.min.js" integrity="sha384-iiQRsgrJWKnarCly8fu5uFGwb9Rf9FcRWUOJSWEMqoPFe9FVsoo9xMgv6W/9knQz"></script>
     
 </head>
 
 <body>
 
     <div id="onboard" class="onboard">
-        <div class="onboard-robot"><img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" alt="Робот"></div>
+        <div class="onboard-robot"><img src="robot.png" alt="Робот"></div>
         <h3>✨ AI Контент Студия PRO</h3>
         <p style="margin-top: 8px;">9 режимов + масс-фолловинг, контент-план, конструктор</p>
         <div style="margin:16px 0; font-size:12px; background:rgba(255,255,255,0.1); padding:10px; border-radius:24px;">
@@ -29,7 +29,7 @@
 
     <div class="topStatus" style="display:none;">✨ AI Контент Студия PRO</div>
     <div id="flyingRobotWrapper" class="flying-robot-wrapper" style="display:none;">
-        <div class="robot-icon-new"><img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" alt="Робот">
+        <div class="robot-icon-new"><img src="robot.png" alt="Робот">
             <div class="green-dot"></div>
         </div>
     </div>
