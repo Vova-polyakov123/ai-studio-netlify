@@ -669,7 +669,7 @@
         const container = $('historyList');
         if (!container) return;
         if (!historyArr.length) {
-            container.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>";
+            container.innerHTML = "<div class='history-empty'>📭 Пусто</div>";
             return;
         }
 
@@ -685,6 +685,8 @@
                 const item = historyArr[Number(element.dataset.idx)];
                 if (!item) return;
                 $('input').value = item.question || '';
+                const counterEl = document.getElementById('charCounter');
+                if (counterEl) counterEl.textContent = `${($('input')?.value || '').length}/200`;
                 $('result').textContent = item.answer || '';
                 showToast('📋 Загружено');
             });
@@ -695,7 +697,7 @@
         const container = $(containerId);
         if (!container) return;
         if (!list.length) {
-            container.innerHTML = "<div style='padding:16px;text-align:center;'>📭 Пусто</div>";
+            container.innerHTML = "<div class='history-empty'>📭 Пусто</div>";
             return;
         }
 
@@ -935,6 +937,14 @@
         $('generatePlanBtn')?.addEventListener('click', generatePlan);
         $('generatePostTextBtn')?.addEventListener('click', generatePost);
         $('rewardsBtn')?.addEventListener('click', handleBonusButton);
+
+        const charCounter = $('charCounter');
+        const syncCharCounter = () => {
+            const inputEl = $('input');
+            if (charCounter) charCounter.textContent = `${inputEl ? inputEl.value.length : 0}/200`;
+        };
+        $('input')?.addEventListener('input', syncCharCounter);
+        syncCharCounter();
 
         $('copyBtn')?.addEventListener('click', () => {
             const text = $('result').innerText;
