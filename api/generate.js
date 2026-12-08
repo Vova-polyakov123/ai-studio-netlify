@@ -9,7 +9,7 @@ import {
     getClientIp,
     checkRateLimit,
 } from './_lib/http.js';
-import { resolveUser } from './_lib/vk.js';
+import { resolveUser, isTrustedRequest } from './_lib/vk.js';
 import { getSupabase } from './_lib/supabase.js';
 import { consumeBonus, refundBonus } from './_lib/bonus.js';
 
@@ -28,6 +28,11 @@ export default async function handler(req, res) {
         return sendError(res, 429, 'Слишком много запросов. Попробуйте позже.', {
             'Retry-After': String(limit.retryAfter),
         });
+    }
+
+    // Если задан VK_APP_SECRET, генерация доступна только с валидной подписью VK.
+    if (!isTrustedRequest(user)) {
+        return sendError(res, 401, 'Не удалось проверить пользователя VK');
     }
 
     let body = null;

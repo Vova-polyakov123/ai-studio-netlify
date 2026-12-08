@@ -2,13 +2,15 @@ import crypto from 'node:crypto';
 import { config } from './config.js';
 
 function toParams(queryString) {
-    const params = new URLSearchParams(queryString || '');
-    return params;
+    const raw = String(queryString || '').replace(/^\?/, '');
+    return new URLSearchParams(raw);
 }
 
 /**
  * Проверка подписи launch-параметров VK Mini App.
- * sign = HMAC-SHA256(secret, "key1=value1&key2=value2...") по ключам, отсортированным по алфавиту.
+ * Официальный алгоритм: только параметры с префиксом `vk_`, сортировка по имени,
+ * `key=encodeURIComponent(value)` через `&`, HMAC-SHA256, base64url без `=`.
+ * https://dev.vk.com/ru/development/launch/launch-params-sign
  */
 export function verifyLaunchParams(queryString, secret) {
     if (!queryString || !secret) return { ok: false, reason: 'missing-data', params: toParams(queryString) };
@@ -17,14 +19,24 @@ export function verifyLaunchParams(queryString, secret) {
     const sign = params.get('sign');
     if (!sign) return { ok: false, reason: 'missing-sign', params };
 
-    params.delete('sign');
-    const base = [...params.entries()]
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([key, value]) => `${key}=${value}`)
-        .join('&');
+    const pairs = [];
+    for (const [key, value] of params.entries()) {
+        if (key.startsWith('vk_')) pairs.push([key, value]);
+    }
+    if (pairs.length === 0) return { ok: false, reason: 'no-vk-params', params };
 
-    const expected = crypto.createHmac('sha256', secret).update(base).digest('hex');
-    const received = String(sign).toLowerCase();
+    pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    const base = pairs.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+
+    const expected = crypto
+        .createHmac('sha256', secret)
+        .update(base)
+        .digest('base64')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+
+    const received = String(sign);
     const a = Buffer.from(received, 'utf8');
     const b = Buffer.from(expected, 'utf8');
     const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -57,4 +69,9 @@ export function resolveUser(req) {
     }
 
     return { userId, verified };
+}
+
+/** true, если запрос пришёл из VK с валидной подписью либо проверка подписи отключена. */
+export function isTrustedRequest(user) {
+    return !config.vkAppSecret || user.verified;
 }
