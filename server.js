@@ -22,7 +22,7 @@ app.all('/api/user/bonus', (req, res) => bonusHandler(req, res));
 app.all('/api/user/add-bonus', (req, res) => addBonusHandler(req, res));
 
 app.use(
-    express.static(__dirname, {
+    express.static(path.join(__dirname, 'public'), {
         dotfiles: 'deny',
         extensions: ['html'],
         index: 'index.html',

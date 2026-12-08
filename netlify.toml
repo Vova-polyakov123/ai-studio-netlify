@@ -1,0 +1,38 @@
+[build]
+    publish = "public"
+    functions = "netlify/functions"
+
+[functions]
+    node_bundler = "esbuild"
+
+# Публичные API-маршруты -> serverless-функции.
+[[redirects]]
+    from = "/api/generate"
+    to = "/.netlify/functions/generate"
+    status = 200
+    force = true
+
+[[redirects]]
+    from = "/api/health"
+    to = "/.netlify/functions/health"
+    status = 200
+    force = true
+
+[[redirects]]
+    from = "/api/user/bonus"
+    to = "/.netlify/functions/bonus"
+    status = 200
+    force = true
+
+[[redirects]]
+    from = "/api/user/add-bonus"
+    to = "/.netlify/functions/add-bonus"
+    status = 200
+    force = true
+
+[[headers]]
+    for = "/*"
+    [headers.values]
+        X-Content-Type-Options = "nosniff"
+        Referrer-Policy = "strict-origin-when-cross-origin"
+        X-Frame-Options = "SAMEORIGIN"

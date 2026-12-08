@@ -1,15 +1,16 @@
 # AI Контент Студия PRO
 
 VK Mini App для генерации SMM-контента: рекламные тексты, посты, контент-план,
-сценарии, конструктор постов. Бэкенд — serverless-функции (Vercel) + прокси к
-KodikRouter, опциональный серверный учёт бонусов в Supabase.
+сценарии, конструктор постов. Бэкенд — serverless-функции (Netlify или Vercel) +
+прокси к KodikRouter, опциональный серверный учёт бонусов в Supabase.
 
 ## Стек
 
-- Фронтенд: статический `index.html` + `styles.css` + `app.js`, VK Bridge.
+- Фронтенд: статический `public/index.html` + `public/styles.css` + `public/app.js`, VK Bridge.
 - API: `api/generate.js` (генерация), `api/user/*` (бонусы), `api/_lib/*` (общие модули).
+- Netlify: обёртки в `netlify/functions/*` + редиректы в `netlify.toml`.
 - Локальная разработка: `server.js` (Express).
-- Деплой: Vercel (`vercel.json`).
+- Деплой: Netlify (основной) или Vercel (`vercel.json`).
 
 ## Быстрый старт
 
@@ -66,25 +67,42 @@ npm run check            # синтаксис всех JS-файлов
   (`api/_lib/vk.js`) — включается при заданном `VK_APP_SECRET`.
 - Секреты не попадают в ответы клиенту; детали ошибок AI пишутся только в логи.
 
-## Деплой на Vercel
+## Деплой
+
+### Netlify (основной)
+
+Сайт привязан к GitHub: любой push в `main` запускает сборку. Настройки уже
+описаны в `netlify.toml`:
+
+- `publish = "public"` — раздаётся только статика (исходники API не публикуются);
+- `functions = "netlify/functions"` — serverless-обёртки;
+- редиректы `/api/*` → `/.netlify/functions/*`.
+
+Переменные окружения задаются в Site configuration → Environment variables
+или через CLI: `netlify env:set KODIK_API_KEY "..." --site <site>`.
+
+### Vercel (альтернатива)
 
 1. Импортируйте репозиторий.
 2. Добавьте переменные окружения (Project → Settings → Environment Variables).
-3. Deploy. `vercel.json` включает `cleanUrls` и лимит времени функций.
+3. Deploy. `vercel.json` задаёт `outputDirectory: public`, `cleanUrls` и лимит
+   времени функций.
 
 ## Структура
 
 ```
-index.html            разметка
-styles.css            стили
-app.js                клиентская логика
-payment-close.html    экран возврата после оплаты
-server.js             локальный Express-сервер
-api/generate.js       генерация текста
-api/health.js         состояние сервера (без секретов)
-api/user/bonus.js     чтение баланса
-api/user/add-bonus.js начисление бонусов
-api/_lib/             конфиг, HTTP, VK, Supabase, AI, бонусы
-supabase/schema.sql   таблица и функции бонусов
-scripts/check.mjs     проверка синтаксиса
+public/index.html          разметка
+public/styles.css          стили
+public/app.js              клиентская логика
+public/payment-close.html  экран возврата после оплаты
+server.js                  локальный Express-сервер
+api/generate.js            генерация текста
+api/health.js              состояние сервера (без секретов)
+api/user/bonus.js          чтение баланса
+api/user/add-bonus.js      начисление бонусов
+api/_lib/                  конфиг, HTTP, VK, Supabase, AI, бонусы, Netlify-адаптер
+netlify/functions/         обёртки функций для Netlify
+netlify.toml               сборка, редиректы и заголовки Netlify
+supabase/schema.sql        таблица и функции бонусов
+scripts/check.mjs          проверка синтаксиса
 ```
