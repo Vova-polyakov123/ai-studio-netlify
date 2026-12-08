@@ -1,6 +1,7 @@
 /* AI Контент Студия PRO — клиентская логика */
 (function () {
     'use strict';
+    console.info('[AI Studio] build 2026-12-08-1');
 
     // ==================== Константы ====================
     const DEFAULT_BONUS = 10;
