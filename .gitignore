@@ -1,6 +1,22 @@
-.vercel
+# Зависимости
+node_modules/
 
-# Local Netlify folder
+# Секреты и локальная конфигурация
+.env
+.env.*
+!.env.example
+
+# Хостинг
+.vercel
 .netlify
 
-.env*.local
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Логи и временные файлы
+*.log
+npm-debug.log*
+coverage/
