@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Оплата прошла успешно</title>
-    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script src="https://unpkg.com/@vkontakte/vk-bridge@3.1.0/dist/browser.min.js"
+        integrity="sha384-iiQRsgrJWKnarCly8fu5uFGwb9Rf9FcRWUOJSWEMqoPFe9FVsoo9xMgv6W/9knQz"
+        crossorigin="anonymous"></script>
     <style>
         body {
             font-family: system-ui, sans-serif;
@@ -60,18 +63,7 @@
         <p>Возвращаемся в приложение...</p>
         <div class="loader"></div>
     </div>
-    <script>
-        (async function () {
-            if (window.vkBridge) {
-                try {
-                    await vkBridge.send("VKWebAppInit");
-                    setTimeout(async () => {
-                        try { await vkBridge.send("VKWebAppCloseWebView", { status: "success" }); } catch (e) { }
-                    }, 1500);
-                } catch (e) { }
-            }
-        })();
-    </script>
+    <script src="payment-close.js" defer></script>
 </body>
 
 </html>
