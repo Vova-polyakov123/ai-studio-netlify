@@ -16,10 +16,10 @@ export const config = {
     models: list(process.env.KODIK_MODELS).length
         ? list(process.env.KODIK_MODELS)
         : ['openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'google/gemini-2.5-flash'],
-    maxTokens: number(process.env.AI_MAX_TOKENS, 1000),
+    maxTokens: number(process.env.AI_MAX_TOKENS, 800),
     temperature: number(process.env.AI_TEMPERATURE, 0.8),
-    timeoutMs: number(process.env.AI_TIMEOUT_MS, 12000),
-    totalBudgetMs: number(process.env.AI_TOTAL_BUDGET_MS, 45000),
+    timeoutMs: number(process.env.AI_TIMEOUT_MS, 5000),
+    totalBudgetMs: number(process.env.AI_TOTAL_BUDGET_MS, 9000),
 
     vkAppSecret: process.env.VK_APP_SECRET || '',
 

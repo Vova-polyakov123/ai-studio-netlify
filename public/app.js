@@ -228,6 +228,10 @@
     }
 
     // ==================== API ====================
+    function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
     function apiHeaders() {
         const headers = { 'Content-Type': 'application/json' };
         if (vkQuery) headers['X-VK-Query'] = vkQuery;
@@ -248,15 +252,42 @@
     }
 
     async function callGenerate(prompt, system) {
-        let response;
-        try {
-            response = await fetch('/api/generate', {
-                method: 'POST',
-                headers: apiHeaders(),
-                body: JSON.stringify({ prompt, system }),
-            });
-        } catch (error) {
-            throw new Error('Нет связи с сервером. Проверьте подключение к интернету.');
+        const timeoutMs = 12000;
+        const maxAttempts = 2;
+        let response = null;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+            try {
+                response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: apiHeaders(),
+                    body: JSON.stringify({ prompt, system }),
+                    signal: controller.signal,
+                });
+            } catch (error) {
+                if (attempt === maxAttempts) {
+                    throw new Error(
+                        error && error.name === 'AbortError'
+                            ? 'Сервер не ответил вовремя. Попробуйте ещё раз.'
+                            : 'Нет связи с сервером. Проверьте подключение к интернету.',
+                    );
+                }
+                await delay(700);
+                continue;
+            } finally {
+                clearTimeout(timer);
+            }
+
+            // Кратковременные сбои платформы или AI — одна повторная попытка.
+            if ((response.status === 502 || response.status === 503 || response.status === 504) && attempt < maxAttempts) {
+                await delay(700);
+                continue;
+            }
+
+            break;
         }
 
         const data = await parseResponse(response);
