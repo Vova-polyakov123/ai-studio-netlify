@@ -1,67 +1,83 @@
+import { config } from './_lib/config.js';
+import { generateText } from './_lib/ai.js';
+import {
+    setCors,
+    sendJson,
+    sendError,
+    sendNoContent,
+    readJsonBody,
+    getClientIp,
+    checkRateLimit,
+} from './_lib/http.js';
+import { resolveUser } from './_lib/vk.js';
+import { getSupabase } from './_lib/supabase.js';
+import { consumeBonus, refundBonus } from './_lib/bonus.js';
+
+const RATE_LIMIT = { requests: 30, windowMs: 5 * 60 * 1000 };
+
 export default async function handler(req, res) {
-    // CORS для VK
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    setCors(req, res);
 
-    if (req.method === 'OPTIONS') return res.status(200).end();
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+    if (req.method === 'OPTIONS') return sendNoContent(res);
+    if (req.method !== 'POST') return sendError(res, 405, 'Метод не поддерживается');
 
-    const { prompt, system } = req.body;
-    if (!prompt || typeof prompt !== 'string' || prompt.trim() === '') {
-        return res.status(400).json({ error: 'Промпт пуст' });
+    const user = resolveUser(req);
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`generate:${user.userId || ip}`, RATE_LIMIT.requests, RATE_LIMIT.windowMs);
+    if (!limit.ok) {
+        return sendError(res, 429, 'Слишком много запросов. Попробуйте позже.', {
+            'Retry-After': String(limit.retryAfter),
+        });
     }
 
-    const apiKey = process.env.KODIK_API_KEY;
-    if (!apiKey) {
-        console.error('KODIK_API_KEY not set');
-        return res.status(500).json({ error: 'API ключ не настроен на сервере' });
+    let body = null;
+    try {
+        body = await readJsonBody(req);
+    } catch {
+        body = null;
+    }
+    if (!body || typeof body !== 'object') return sendError(res, 400, 'Некорректное тело запроса');
+
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    const system = typeof body.system === 'string' ? body.system.trim() : '';
+
+    if (!prompt) return sendError(res, 400, 'Промпт пуст');
+    if (prompt.length > config.maxPromptLength) {
+        return sendError(res, 413, `Промпт слишком длинный (макс. ${config.maxPromptLength} символов)`);
+    }
+    if (system.length > config.maxPromptLength) {
+        return sendError(res, 413, 'Системная инструкция слишком длинная');
     }
 
-    // Пробуем разные модели, если одна не работает
-    const models = [
-        'openai/gpt-4o-mini',
-        'openai/gpt-3.5-turbo',
-        'mistralai/mistral-7b-instruct'
-    ];
+    if (!config.kodikApiKey) {
+        console.error('[generate] KODIK_API_KEY не задан');
+        return sendError(res, 500, 'AI не настроен на сервере');
+    }
 
-    for (const model of models) {
+    // Серверный учёт бонусов включается только когда есть БД и подтверждённый VK-пользователь.
+    const enforceBonus = Boolean(getSupabase() && user.verified && user.userId);
+    let charged = false;
+    let remainingBonus = null;
+
+    if (enforceBonus) {
         try {
-            const response = await fetch('https://kodikrouter.ru/api/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${apiKey}`
-                },
-                body: JSON.stringify({
-                    model: model,
-                    messages: [
-                        { role: 'system', content: system || 'Ты профессиональный копирайтер. Пиши на русском, ярко, с эмодзи, без * и #.' },
-                        { role: 'user', content: prompt }
-                    ],
-                    temperature: 0.8,
-                    max_tokens: 1000
-                })
-            });
-
-            if (!response.ok) {
-                const errText = await response.text();
-                console.warn(`Модель ${model} вернула ${response.status}: ${errText}`);
-                continue; // пробуем следующую модель
-            }
-
-            const data = await response.json();
-            const text = data.choices?.[0]?.message?.content;
-            if (text && text.length > 10) {
-                return res.status(200).json({ text: text.replace(/[*#]/g, '') });
-            }
-        } catch (err) {
-            console.warn(`Ошибка при запросе к ${model}:`, err.message);
+            remainingBonus = await consumeBonus(user.userId, 1);
+        } catch (error) {
+            console.error('[generate] consumeBonus failed:', error?.message || error);
+            return sendError(res, 500, 'Не удалось проверить бонусы');
         }
+        if (remainingBonus === null) {
+            return sendJson(res, 402, { error: 'Нет генераций', bonus: 0 });
+        }
+        charged = true;
     }
 
-    // Если все модели не сработали — возвращаем осмысленный fallback (но не локальную генерацию на клиенте)
-    return res.status(200).json({
-        text: `✨ Сгенерировано локально (API временно недоступен, проверьте ключ и баланс).\n\nТема: ${prompt.substring(0, 80)}...\n\n🔥 ${prompt.substring(0, 40)} — это ваш инструмент для роста. Используйте качественный контент, чтобы привлекать подписчиков и продавать.`
-    });
+    try {
+        const text = await generateText(prompt, system);
+        return sendJson(res, 200, enforceBonus ? { text, bonus: remainingBonus } : { text });
+    } catch (error) {
+        console.error('[generate]', error?.code || '', error?.message || error);
+        if (charged) await refundBonus(user.userId, 1);
+        return sendError(res, 502, 'AI временно недоступен. Попробуйте позже.');
+    }
 }

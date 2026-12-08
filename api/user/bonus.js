@@ -1,20 +1,30 @@
-const supabase = require('../_lib/supabase');
+import { setCors, sendJson, sendError, sendNoContent, checkRateLimit } from '../_lib/http.js';
+import { resolveUser } from '../_lib/vk.js';
+import { getSupabase } from '../_lib/supabase.js';
+import { getBonus } from '../_lib/bonus.js';
 
-module.exports = async (req, res) => {
-    if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-    const userId = req.headers['x-user-id'];
-    if (!userId) return res.status(401).json({ error: 'Missing user ID' });
+export default async function handler(req, res) {
+    setCors(req, res);
 
-    const { data, error } = await supabase
-        .from('user_bonuses')
-        .select('bonus')
-        .eq('user_id', userId)
-        .maybeSingle();
+    if (req.method === 'OPTIONS') return sendNoContent(res);
+    if (req.method !== 'GET') return sendError(res, 405, 'Метод не поддерживается');
 
-    if (error) {
-        console.error(error);
-        return res.status(500).json({ error: 'Database error' });
+    const user = resolveUser(req);
+    if (!user.userId) return sendError(res, 401, 'Не удалось определить пользователя');
+    if (!user.verified) return sendError(res, 401, 'Не удалось проверить пользователя');
+    if (!getSupabase()) return sendError(res, 503, 'Бонусный сервис не настроен');
+
+    const limit = checkRateLimit(`bonus-get:${user.userId}`, 120, 5 * 60 * 1000);
+    if (!limit.ok) {
+        return sendError(res, 429, 'Слишком много запросов', { 'Retry-After': String(limit.retryAfter) });
     }
-    const bonus = data?.bonus ?? 3;
-    res.json({ bonus });
-};
+
+    try {
+        const bonus = await getBonus(user.userId);
+        if (bonus === null) return sendError(res, 503, 'Бонусный сервис не настроен');
+        return sendJson(res, 200, { bonus });
+    } catch (error) {
+        console.error('[bonus:get]', error?.message || error);
+        return sendError(res, 500, 'Ошибка базы данных');
+    }
+}

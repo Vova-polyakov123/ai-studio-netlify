@@ -1,29 +1,52 @@
-const supabase = require('../_lib/supabase');
+import {
+    setCors,
+    sendJson,
+    sendError,
+    sendNoContent,
+    readJsonBody,
+    checkRateLimit,
+} from '../_lib/http.js';
+import { resolveUser } from '../_lib/vk.js';
+import { getSupabase } from '../_lib/supabase.js';
+import { addBonus, MAX_BONUS_AMOUNT } from '../_lib/bonus.js';
 
-module.exports = async (req, res) => {
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-    const { userId, amount = 5 } = req.body;
-    if (!userId) return res.status(401).json({ error: 'Missing user ID' });
+const DEFAULT_AMOUNT = 5;
 
-    let { data, error } = await supabase
-        .from('user_bonuses')
-        .select('bonus')
-        .eq('user_id', userId)
-        .maybeSingle();
+export default async function handler(req, res) {
+    setCors(req, res);
 
-    if (error && error.code !== 'PGRST116') {
-        console.error(error);
-        return res.status(500).json({ error: 'Database error' });
+    if (req.method === 'OPTIONS') return sendNoContent(res);
+    if (req.method !== 'POST') return sendError(res, 405, 'Метод не поддерживается');
+
+    const user = resolveUser(req);
+    if (!user.userId) return sendError(res, 401, 'Не удалось определить пользователя');
+    if (!user.verified) return sendError(res, 401, 'Не удалось проверить пользователя');
+    if (!getSupabase()) return sendError(res, 503, 'Бонусный сервис не настроен');
+
+    // Ограничение, чтобы начисление нельзя было превратить в бесконечный генератор.
+    const limit = checkRateLimit(`bonus-add:${user.userId}`, 20, 60 * 60 * 1000);
+    if (!limit.ok) {
+        return sendError(res, 429, 'Слишком часто. Попробуйте позже.', { 'Retry-After': String(limit.retryAfter) });
     }
-    const currentBonus = data?.bonus ?? 3;
-    const newBonus = currentBonus + amount;
-    const { error: upsertError } = await supabase
-        .from('user_bonuses')
-        .upsert({ user_id: userId, bonus: newBonus }, { onConflict: 'user_id' });
 
-    if (upsertError) {
-        console.error(upsertError);
-        return res.status(500).json({ error: 'Failed to update bonus' });
+    let body = null;
+    try {
+        body = await readJsonBody(req);
+    } catch {
+        body = null;
     }
-    res.json({ success: true, newBonus });
-};
+
+    const requested = Number(body?.amount);
+    const amount = Number.isFinite(requested)
+        ? Math.min(MAX_BONUS_AMOUNT, Math.max(1, Math.trunc(requested)))
+        : DEFAULT_AMOUNT;
+
+    try {
+        const bonus = await addBonus(user.userId, amount);
+        if (bonus === null) return sendError(res, 503, 'Бонусный сервис не настроен');
+        return sendJson(res, 200, { success: true, bonus, added: amount });
+    } catch (error) {
+        console.error('[bonus:add]', error?.message || error);
+        return sendError(res, 500, 'Не удалось начислить бонусы');
+    }
+}
