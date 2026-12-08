@@ -242,7 +242,19 @@
     }
 
     async function parseResponse(response) {
-        const raw = await response.text();
+        let raw = '';
+        try {
+            raw = await response.text();
+        } catch (error) {
+            // WebKit (Safari / VK WebView) иногда падает при чтении response.text().
+            // Запасной путь через arrayBuffer + TextDecoder.
+            try {
+                const buffer = await response.arrayBuffer();
+                raw = new TextDecoder('utf-8').decode(buffer);
+            } catch {
+                return null;
+            }
+        }
         if (!raw) return null;
         try {
             return JSON.parse(raw);
