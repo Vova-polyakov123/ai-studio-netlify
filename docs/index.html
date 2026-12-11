@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>AI Контент Студия PRO</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: #0f171d;
+            color: #fff;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .wrap {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .robot {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .hint {
+            opacity: .7;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div>
+            <div class="robot">🤖</div>
+            <div>Открываем AI Контент Студию…</div>
+            <div class="hint">Если переход не начался, нажмите кнопку ниже.</div>
+            <p><a id="manual" style="color:#ffaa00;">Открыть приложение</a></p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var TARGET = 'https://effortless-begonia-b04d17.netlify.app/';
+
+            function strip(value) {
+                return String(value || '').replace(/^[?#]/, '');
+            }
+
+            function hasVkUser(value) {
+                return /(?:^|&)vk_user_id=/.test(value);
+            }
+
+            var search = strip(location.search);
+            var hash = strip(location.hash);
+
+            // VK может передать launch-параметры как в query, так и в hash.
+            // Старая версия приложения читает только query — переносим их туда.
+            var query = hasVkUser(search) ? search : (hasVkUser(hash) ? hash : search);
+            var url = TARGET + (query ? '?' + query : '');
+
+            var manual = document.getElementById('manual');
+            if (manual) manual.href = url;
+
+            location.replace(url);
+        })();
+    </script>
+</body>
+
+</html>
