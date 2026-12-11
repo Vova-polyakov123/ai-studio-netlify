@@ -71,7 +71,15 @@ export function resolveUser(req) {
     return { userId, verified };
 }
 
+/** Локальная разработка: запросы с localhost не требуют VK-подписи. */
+function isLocalRequest(req) {
+    const host = String(req.headers?.host || '').split(':')[0].toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+}
+
 /** true, если запрос пришёл из VK с валидной подписью либо проверка подписи отключена. */
-export function isTrustedRequest(user) {
-    return !config.vkAppSecret || user.verified;
+export function isTrustedRequest(user, req) {
+    if (!config.vkAppSecret) return true;
+    if (user.verified) return true;
+    return isLocalRequest(req);
 }

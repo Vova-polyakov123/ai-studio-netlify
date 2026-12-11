@@ -15,7 +15,7 @@ export const config = {
     kodikBaseUrl: process.env.KODIK_BASE_URL || 'https://api.kodikrouter.ru/v1/chat/completions',
     models: list(process.env.KODIK_MODELS).length
         ? list(process.env.KODIK_MODELS)
-        : ['openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'google/gemini-2.5-flash'],
+        : ['openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'deepseek/deepseek-chat'],
     maxTokens: number(process.env.AI_MAX_TOKENS, 800),
     temperature: number(process.env.AI_TEMPERATURE, 0.8),
     timeoutMs: number(process.env.AI_TIMEOUT_MS, 5000),

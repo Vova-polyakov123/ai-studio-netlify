@@ -31,7 +31,8 @@ export default async function handler(req, res) {
     }
 
     // Если задан VK_APP_SECRET, генерация доступна только с валидной подписью VK.
-    if (!isTrustedRequest(user)) {
+    if (!isTrustedRequest(user, req)) {
+        console.warn('[generate] отклонён запрос без валидной VK-подписи:', user.userId || ip);
         return sendError(res, 401, 'Не удалось проверить пользователя VK');
     }
 

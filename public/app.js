@@ -1,7 +1,7 @@
 /* AI Контент Студия PRO — клиентская логика */
 (function () {
     'use strict';
-    console.info('[AI Studio] build 2026-12-08-1');
+    console.info('[AI Studio] build 2026-12-11-1');
 
     // ==================== Константы ====================
     const DEFAULT_BONUS = 10;
@@ -51,20 +51,36 @@
     }
 
     // VK launch-параметры нужны серверу для проверки подписи.
-    const vkQuery = (() => {
+    // Параметры могут прийти в query (?vk_...) или в hash (#vk_... / #?vk_...).
+    function extractLaunchQuery() {
         const search = location.search.startsWith('?') ? location.search.slice(1) : location.search;
         if (search) return search;
-        const hash = location.hash || '';
-        const queryIndex = hash.indexOf('?');
-        return queryIndex >= 0 ? hash.slice(queryIndex + 1) : '';
-    })();
+        const hash = (location.hash || '').replace(/^#/, '');
+        if (!hash) return '';
+        const candidate = hash.startsWith('?') ? hash.slice(1) : hash;
+        // Берём hash только если это действительно launch-параметры VK, а не навигация.
+        return /(?:^|&)vk_/.test(candidate) ? candidate : '';
+    }
+
+    let vkQuery = extractLaunchQuery();
+    let launchParamsRequested = false;
 
     function hasBridge() {
         return typeof window.vkBridge !== 'undefined';
     }
 
     function isInsideVk() {
-        return /(^|&)vk_user_id=/.test(vkQuery) || /(^|\.)vk\.com$/.test(location.hostname);
+        if (/(^|&)vk_user_id=/.test(vkQuery)) return true;
+        if (/(^|\.)vk\.com$/.test(location.hostname)) return true;
+        try {
+            if (document.referrer && /(^|\.)vk\.com(\/|$)/.test(document.referrer)) return true;
+            if (location.ancestorOrigins && Array.from(location.ancestorOrigins).some((o) => /(^|\.)vk\.com$/.test(o))) {
+                return true;
+            }
+        } catch (error) {
+            /* некоторые WebView не дают доступ к referrer/ancestorOrigins */
+        }
+        return false;
     }
 
     /** VK Bridge без риска зависнуть: промис всегда завершается по таймауту. */
@@ -98,6 +114,43 @@
     // ==================== Утилиты ====================
     function $(id) {
         return document.getElementById(id);
+    }
+
+    /**
+     * Гарантирует наличие подписанных launch-параметров VK.
+     * Если в URL их нет (например, VK открыл приложение с hash-навигацией),
+     * запрашиваем их через VK Bridge. Без подписи сервер отклонит генерацию.
+     */
+    async function ensureLaunchParams() {
+        if (/(?:^|&)vk_user_id=/.test(vkQuery) && /(?:^|&)sign=/.test(vkQuery)) {
+            return vkQuery;
+        }
+        if (!hasBridge() || !isInsideVk() || launchParamsRequested) return vkQuery;
+        launchParamsRequested = true;
+
+        try {
+            const params = await bridgeSend('VKWebAppGetLaunchParams', {}, 4000);
+            if (!params || !params.vk_user_id) return vkQuery;
+
+            const search = new URLSearchParams();
+            Object.keys(params).forEach((key) => {
+                if (key === 'sign' || key.startsWith('vk_')) {
+                    search.set(key, String(params[key]));
+                }
+            });
+            const built = search.toString();
+            if (!/(^|&)sign=/.test(built)) return vkQuery;
+
+            vkQuery = built;
+            if (!currentUserId) currentUserId = Number(params.vk_user_id) || null;
+            if (!currentUserName || currentUserName === 'Пользователь') {
+                currentUserName = params.vk_first_name || currentUserName;
+            }
+        } catch (error) {
+            console.warn('VKWebAppGetLaunchParams недоступен:', error);
+        }
+
+        return vkQuery;
     }
 
     function escapeHtml(value) {
@@ -265,6 +318,7 @@
     }
 
     async function callGenerate(prompt, system) {
+        await ensureLaunchParams();
         const timeoutMs = 12000;
         const maxAttempts = 2;
         let response = null;
@@ -316,6 +370,10 @@
             throw new InsufficientBonusError('Нет генераций');
         }
 
+        if (response.status === 401) {
+            throw new Error('Откройте приложение через ВКонтакте — без этого сервер не может проверить пользователя.');
+        }
+
         if (!response.ok) {
             throw new Error((data && data.error) || `Ошибка сервера (HTTP ${response.status})`);
         }
@@ -336,6 +394,7 @@
         const isRealVkUser = currentUserId && !String(currentUserId).startsWith('demo_');
 
         if (isRealVkUser) {
+            await ensureLaunchParams();
             try {
                 const response = await fetch('/api/user/bonus', {
                     headers: apiHeaders(),
@@ -361,6 +420,7 @@
 
     async function addBonus(amount) {
         if (bonusMode === 'server') {
+            await ensureLaunchParams();
             try {
                 const response = await fetch('/api/user/add-bonus', {
                     method: 'POST',
@@ -1099,6 +1159,7 @@
         if (hasBridge() && isInsideVk()) {
             try {
                 await bridgeSend('VKWebAppInit');
+                await ensureLaunchParams();
                 try {
                     const user = await bridgeSend('VKWebAppGetUserInfo');
                     if (user && user.id) {
