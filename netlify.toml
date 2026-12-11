@@ -5,7 +5,7 @@
 [functions]
     node_bundler = "esbuild"
 
-# Публичные API-маршруты -> serverless-функции.
+# Явные редиректы API -> Netlify Functions.
 [[redirects]]
     from = "/api/generate"
     to = "/.netlify/functions/generate"
@@ -35,7 +35,8 @@
     [headers.values]
         X-Content-Type-Options = "nosniff"
         Referrer-Policy = "strict-origin-when-cross-origin"
-        Content-Security-Policy = "frame-ancestors https://vk.com https://*.vk.com https://vk.ru https://*.vk.ru"
+        # Разрешаем встраивание в VK (Mini App iframe/WebView).
+        Content-Security-Policy = "frame-ancestors https://vk.com https://*.vk.com https://vk.ru https://*.vk.ru https://m.vk.com https://m.vk.ru;"
 
 [[headers]]
     for = "/index.html"

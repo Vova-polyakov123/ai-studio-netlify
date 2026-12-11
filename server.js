@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,6 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '128kb' }));
 
 app.all('/api/health', (req, res) => healthHandler(req, res));
-
 app.all('/api/generate', (req, res) => generateHandler(req, res));
 app.all('/api/user/bonus', (req, res) => bonusHandler(req, res));
 app.all('/api/user/add-bonus', (req, res) => addBonusHandler(req, res));
@@ -35,19 +34,19 @@ app.use(
 );
 
 app.use((req, res) => {
-    res.status(404).json({ error: 'Не найдено' });
+    res.status(404).json({ error: 'Маршрут не найден.' });
 });
 
 app.use((error, req, res, next) => {
     console.error('[server]', error?.message || error);
     if (res.headersSent) return next(error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    res.status(500).json({ error: 'Внутренняя ошибка сервера.' });
 });
 
 app.listen(config.port, () => {
-    console.log(`✅ Локальный сервер: http://localhost:${config.port}`);
-    console.log(`   AI: ${config.kodikApiKey ? 'ключ задан' : 'КЛЮЧ НЕ ЗАДАН'}`);
-    console.log(`   Модели: ${config.models.join(', ')}`);
-    console.log(`   Проверка подписи VK: ${config.vkAppSecret ? 'да' : 'нет (VK_APP_SECRET не задан)'}`);
-    console.log(`   Серверные бонусы: ${config.supabaseUrl && config.supabaseServiceRoleKey ? 'да' : 'нет (Supabase не задан)'}`);
+    console.log(`Локальный сервер: http://localhost:${config.port}`);
+    console.log(`AI настроен: ${config.kodikApiKey ? 'да' : 'нет (KODIK_API_KEY не задан)'}`);
+    console.log(`Модели: ${config.models.join(', ')}`);
+    console.log(`Проверка VK подписи: ${config.vkAppSecret ? (config.vkSignatureRequired ? 'строгая' : 'мягкая (fallback)') : 'выключена (VK_APP_SECRET не задан)'}`);
+    console.log(`Серверный бонусный сервис: ${config.supabaseUrl && config.supabaseServiceRoleKey ? 'да' : 'нет (используется клиентское хранение)'}`);
 });

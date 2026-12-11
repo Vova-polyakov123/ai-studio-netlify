@@ -1,191 +1,283 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
     <title>AI Контент Студия PRO</title>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self'; media-src 'self' data:; frame-src https://vk.com https://*.vk.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="theme-color" content="#0f1020">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self'; media-src 'self' data:; frame-src https://vk.com https://*.vk.com https://vk.ru https://*.vk.ru; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026-12-11-1">
-    <script src="vk-bridge.min.js" integrity="sha384-iiQRsgrJWKnarCly8fu5uFGwb9Rf9FcRWUOJSWEMqoPFe9FVsoo9xMgv6W/9knQz"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=2026-12-11-2">
+    <script src="vk-bridge.min.js" defer></script>
 </head>
-
 <body>
+    <div class="bg-orb bg-orb-a"></div>
+    <div class="bg-orb bg-orb-b"></div>
 
-    <div id="onboard" class="onboard">
-        <div class="onboard-robot"><img src="robot.png" alt="Робот"></div>
-        <h3>✨ AI Контент Студия PRO</h3>
-        <p style="margin-top: 8px;">9 режимов + масс-фолловинг, контент-план, конструктор</p>
-        <div style="margin:16px 0; font-size:12px; background:rgba(255,255,255,0.1); padding:10px; border-radius:24px;">
-            <p>Нажимая «Я принимаю условия», вы соглашаетесь с <a href="#" id="showTermsLink"
-                    style="color:#ffaa00;">Пользовательским соглашением</a> и <a href="#" id="showPolicyLink"
-                    style="color:#ffaa00;">Политикой конфиденциальности</a></p>
-        </div>
-        <button class="btn accept-btn" id="acceptTermsBtn"
-            style="background:#ff7a00; width: auto; padding: 12px 32px;">✅ Я принимаю условия</button>
-    </div>
-
-    <div class="topStatus" style="display:none;">✨ AI Контент Студия PRO</div>
-    <div id="flyingRobotWrapper" class="flying-robot-wrapper" style="display:none;">
-        <div class="robot-icon-new"><img src="robot.png" alt="Робот">
-            <div class="green-dot"></div>
-        </div>
-    </div>
-
-    <div class="container" id="appContainer" style="display:none;">
-        <div class="header">🤖 AI КОНТЕНТ СТУДИЯ <span>Бесплатно</span></div>
-        <div class="greeting-block" id="greetingBlock">✨ Загрузка...</div>
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="generator">📝 Генератор</button>
-            <button class="tab-btn" data-tab="massfollow">👥 Масс-фолловинг</button>
-            <button class="tab-btn" data-tab="contentplan">📅 Контент-план</button>
-            <button class="tab-btn" data-tab="constructor">🎨 Конструктор</button>
-        </div>
-
-        <div id="tab-generator" class="tab-content active">
-            <div class="modes-wrapper">
-                <div class="modes-grid" id="modesGrid"></div>
-            </div>
-            <div class="tip-panel" id="tipPanel">💡 Выберите режим</div>
-            <input id="input" class="input" placeholder="О чём написать? (макс 200 симв.)" maxlength="200">
-            <div class="char-counter" id="charCounter">0/200</div>
-            <button id="generateBtn" class="btn">✨ Сгенерировать</button>
-            <div class="actions">
-                <div class="action-wrapper"><button class="action" style="background:#ff7a00" id="copyBtn">📋
-                        Копировать</button>
-                    <div class="action-hint">Скопировать текст</div>
-                </div>
-                <div class="action-wrapper"><button class="action" style="background:#27ae60" id="reviewsBtn">⭐
-                        Отзыв</button>
-                    <div class="action-hint">Оценить</div>
-                </div>
-                <div class="action-wrapper"><button class="action" style="background:#2c3e50" id="rewardsBtn">🎁 Бонус
-                        (3)</button>
-                    <div class="action-hint">+5 за рекламу</div>
-                </div>
-                <div class="action-wrapper"><button class="action" style="background:#8e44ad" id="shareBtn">🚀
-                        Поделиться</button>
-                    <div class="action-hint">Пригласить</div>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-badge">AI</div>
+                <div class="brand-text">
+                    <div class="brand-title">Контент Студия <span class="pro-pill">PRO</span></div>
+                    <div class="brand-subtitle" id="headerSubtitle">SMM-помощник для ВКонтакте</div>
                 </div>
             </div>
-            <div id="result" class="result">🌟 Введите тему и нажмите «Сгенерировать»</div>
-            <div class="history-section">
-                <div class="history-header"><span>📜 История</span><span id="clearHistoryBtn"
-                        style="cursor:pointer;">🗑️ Очистить</span></div>
-                <div id="historyList" class="history-list"></div>
+            <div class="header-actions">
+                <button class="icon-btn" id="openProfileBtn" title="Профиль" aria-label="Профиль">
+                    <span class="icon-user"></span>
+                </button>
             </div>
-        </div>
+        </header>
 
-        <div id="tab-massfollow" class="tab-content">
-            <div class="card-input">
-                <div class="input-group"><label class="required">🔍 Ключевые слова / хештеги</label><input type="text"
-                        id="followKeywords" class="small-input" maxlength="100"
-                        placeholder="например: #интерьер, дизайн"></div>
-                <div class="input-group"><label class="required">👥 Целевая аудитория</label><input type="text"
-                        id="followTarget" class="small-input" maxlength="100"
-                        placeholder="например: интерьер, ремонт, дизайн"></div>
-                <div class="input-group"><label>🎨 Формат</label><select id="followFormat">
-                        <option value="bullet">📌 Маркированный</option>
-                        <option value="numbered">🔢 Нумерованный</option>
-                    </select></div>
-                <button id="startFollowBtn" class="btn">🚀 Сформировать стратегию</button>
-                <div id="followResult" class="trend-list" style="display:none;"></div>
-                <div class="actions"><button id="copyFollowBtn" class="action" style="background:#ff7a00;">📋
-                        Копировать</button></div>
-                <div class="history-section">
-                    <div class="history-header"><span>📜 История стратегий</span><span id="clearFollowHistoryBtn"
-                            style="cursor:pointer;">🗑️</span></div>
-                    <div id="followHistoryList" class="history-list"></div>
+        <main class="main-content">
+            <!-- СТУДИЯ -->
+            <section class="tab-panel active" id="tab-studio">
+                <div class="glass-card hero-card">
+                    <div class="hero-top">
+                        <div>
+                            <p class="eyebrow">Студия генерации</p>
+                            <h1 class="hero-title">Создайте пост, который <span class="gradient-text">хочется дочитать</span></h1>
+                        </div>
+                        <div class="bonus-pill" id="bonusPill" title="Ваш баланс генераций">
+                            <span class="bonus-dot"></span>
+                            <span id="bonusPillValue">10</span>
+                            <span class="bonus-pill-label">бонусов</span>
+                        </div>
+                    </div>
+                    <p class="hero-desc">Выберите стиль, формат и длину — ИИ соберёт готовый текст для ВКонтакте.</p>
                 </div>
-            </div>
-        </div>
 
-        <div id="tab-contentplan" class="tab-content">
-            <div class="card-input">
-                <div class="input-group"><label class="required">🎯 Ваша тематика / ниша</label><input type="text"
-                        id="planNiche" class="small-input" maxlength="150"
-                        placeholder="например: фитнес, бьюти, бизнес"></div>
-                <div class="input-group"><label>🎨 Формат</label><select id="planFormat">
-                        <option value="bullet">📌 Маркированный</option>
-                        <option value="numbered">🔢 Нумерованный</option>
-                    </select></div>
-                <button id="generatePlanBtn" class="btn">📅 Создать контент-план</button>
-                <div id="planResult" class="trend-list" style="display:none;"></div>
-                <div class="actions"><button id="copyPlanBtn" class="action" style="background:#ff7a00;">📋
-                        Копировать</button></div>
-                <div class="history-section">
-                    <div class="history-header"><span>📜 История планов</span><span id="clearPlanHistoryBtn"
-                            style="cursor:pointer;">🗑️</span></div>
-                    <div id="planHistoryList" class="history-list"></div>
+                <div class="glass-card">
+                    <div class="section-label">Тема или задача</div>
+                    <div class="input-wrap">
+                        <textarea id="promptInput" class="prompt-input" rows="4" maxlength="2000" placeholder="Например: Пост для магазина кроссовок о скидке 30% до конца недели"></textarea>
+                        <div class="input-meta">
+                            <span class="input-hint" id="inputHint">Опишите цель, аудиторию и ключевую мысль</span>
+                            <span class="char-counter" id="charCounter">0/2000</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div id="tab-constructor" class="tab-content">
-            <div class="card-input">
-                <div class="input-group"><label>🎨 Онлайн-редактор</label>
-                    <div class="template-grid" id="templateGrid"></div>
+                <div class="glass-card">
+                    <div class="section-label">Стиль текста</div>
+                    <div class="chip-row" id="toneChips">
+                        <button class="chip active" data-tone="viral">🔥 Дерзкий / Вирусный</button>
+                        <button class="chip" data-tone="expert">🎯 Экспертный</button>
+                        <button class="chip" data-tone="friendly">🤝 Дружелюбный</button>
+                        <button class="chip" data-tone="selling">💰 Продающий</button>
+                    </div>
+
+                    <div class="section-label mt-16">Формат</div>
+                    <div class="chip-row" id="formatChips">
+                        <button class="chip active" data-format="post">Пост</button>
+                        <button class="chip" data-format="story">История</button>
+                        <button class="chip" data-format="reels">Сценарий Reels/Shorts</button>
+                        <button class="chip" data-format="plan">План контента</button>
+                    </div>
+
+                    <div class="section-label mt-16">Длина</div>
+                    <div class="chip-row" id="lengthChips">
+                        <button class="chip" data-length="short">Короткий</button>
+                        <button class="chip active" data-length="medium">Средний</button>
+                        <button class="chip" data-length="long">Лонгрид</button>
+                    </div>
+
+                    <div class="toggle-row mt-16">
+                        <label class="toggle">
+                            <input type="checkbox" id="emojiToggle" checked>
+                            <span class="toggle-ui"></span>
+                            <span class="toggle-label">Эмодзи</span>
+                        </label>
+                        <label class="toggle">
+                            <input type="checkbox" id="hashtagsToggle" checked>
+                            <span class="toggle-ui"></span>
+                            <span class="toggle-label">Хештеги</span>
+                        </label>
+                        <label class="toggle">
+                            <input type="checkbox" id="ctaToggle" checked>
+                            <span class="toggle-ui"></span>
+                            <span class="toggle-label">Призыв к действию</span>
+                        </label>
+                    </div>
                 </div>
-                <div class="input-group"><label class="required">📝 Тема для поста</label><input type="text"
-                        id="postTopic" class="small-input" maxlength="100"
-                        placeholder="например: новый продукт, мотивация"></div>
-                <button id="generatePostTextBtn" class="btn" style="background:#27ae60;">✨ Сгенерировать текст</button>
-                <div class="input-group"><label>✏️ Текст (можно редактировать)</label><textarea id="postText" rows="4"
-                        class="small-input" maxlength="2000" placeholder="Здесь появится текст..."></textarea></div>
-                <div class="actions"><button id="copyPostBtn" class="action" style="background:#ff7a00;">📋
-                        Копировать</button></div>
-                <div class="history-section">
-                    <div class="history-header"><span>📜 История постов</span><span id="clearPostHistoryBtn"
-                            style="cursor:pointer;">🗑️</span></div>
-                    <div id="postHistoryList" class="history-list"></div>
+
+                <button class="btn-primary" id="generateBtn">
+                    <span class="btn-icon">✨</span>
+                    <span class="btn-text">Сгенерировать</span>
+                </button>
+
+                <div class="glass-card result-card" id="resultCard">
+                    <div class="result-header">
+                        <div>
+                            <div class="section-label">Результат</div>
+                            <div class="result-status" id="resultStatus">Готов к генерации</div>
+                        </div>
+                        <div class="result-actions-top">
+                            <button class="icon-btn small" id="favoriteBtn" title="В избранное" aria-label="В избранное">☆</button>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap" id="progressWrap" aria-hidden="true">
+                        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                        <div class="progress-text" id="progressText">Подключаемся к AI...</div>
+                    </div>
+
+                    <div class="result-output" id="resultOutput">Здесь появится готовый текст. Напишите тему и нажмите «Сгенерировать».</div>
+
+                    <div class="result-toolbar">
+                        <button class="tool-btn" id="copyBtn" title="Копировать">
+                            <span class="tool-icon">📋</span><span>Копировать</span>
+                        </button>
+                        <button class="tool-btn" id="publishBtn" title="Опубликовать на стену">
+                            <span class="tool-icon">📣</span><span>На стену</span>
+                        </button>
+                        <button class="tool-btn" id="shareBtn" title="Поделиться">
+                            <span class="tool-icon">↗️</span><span>Поделиться</span>
+                        </button>
+                    </div>
+
+                    <div class="refine-row">
+                        <button class="chip chip-action" id="refineImproveBtn">✨ Улучшить</button>
+                        <button class="chip chip-action" id="refineShorterBtn">✂️ Сократить</button>
+                        <button class="chip chip-action" id="refineHookBtn">🎣 Кликбейтнее</button>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="footer-info"><a href="#" id="footerTerms">Пользовательское соглашение</a> | <a href="#"
-                id="footerPolicy">Политика конфиденциальности</a></div>
-        <div class="footer-info" id="buildVersion" style="opacity:.55;font-size:11px;margin-top:6px;">build 2026-12-11-1 · effortless-begonia-b04d17</div>
+
+                <div class="glass-card">
+                    <div class="section-label">Калькулятор виральности</div>
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <div class="metric-value" id="metricChars">0</div>
+                            <div class="metric-label">символов</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="metricWords">0</div>
+                            <div class="metric-label">слов</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="metricReadTime">0 с</div>
+                            <div class="metric-label">время чтения</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="metricScore">0%</div>
+                            <div class="metric-label">оценка поста</div>
+                        </div>
+                    </div>
+                    <div class="checklist" id="postChecklist">
+                        <div class="check-item" id="checkHook"><span class="check-dot"></span><span>Есть цепляющий старт</span></div>
+                        <div class="check-item" id="checkCta"><span class="check-dot"></span><span>Есть призыв к действию</span></div>
+                        <div class="check-item" id="checkHashtags"><span class="check-dot"></span><span>Есть хештеги</span></div>
+                        <div class="check-item" id="checkLength"><span class="check-dot"></span><span>Оптимальная длина</span></div>
+                        <div class="check-item" id="checkParagraphs"><span class="check-dot"></span><span>Текст разбит на абзацы</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ШАБЛОНЫ -->
+            <section class="tab-panel" id="tab-templates">
+                <div class="glass-card">
+                    <p class="eyebrow">Быстрый старт</p>
+                    <h2 class="section-title">Шаблоны в 1 клик</h2>
+                    <p class="section-desc">Выберите готовый сценарий — мы подставим тему и настройки.</p>
+                </div>
+                <div class="templates-grid" id="templatesGrid"></div>
+            </section>
+
+            <!-- ИСТОРИЯ -->
+            <section class="tab-panel" id="tab-history">
+                <div class="glass-card">
+                    <div class="section-head-row">
+                        <div>
+                            <p class="eyebrow">Ваши материалы</p>
+                            <h2 class="section-title">История и избранное</h2>
+                        </div>
+                        <button class="ghost-btn" id="clearHistoryBtn">Очистить</button>
+                    </div>
+                    <div class="segmented" id="historyFilter">
+                        <button class="segmented-btn active" data-filter="all">Все</button>
+                        <button class="segmented-btn" data-filter="favorites">Избранное</button>
+                    </div>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state" id="historyEmpty">Пока здесь пусто. Сгенерируйте первый текст — он появится в истории.</div>
+                </div>
+            </section>
+
+            <!-- ПРОФИЛЬ / БОНУСЫ -->
+            <section class="tab-panel" id="tab-profile">
+                <div class="glass-card profile-card">
+                    <div class="profile-top">
+                        <div class="profile-avatar" id="profileAvatar">AI</div>
+                        <div class="profile-meta">
+                            <div class="profile-name" id="profileName">Пользователь</div>
+                            <div class="profile-sub" id="profileSub">Откройте приложение в VK для полного доступа</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="section-label">Баланс генераций</div>
+                    <div class="balance-row">
+                        <div class="balance-value" id="balanceValue">10</div>
+                        <div class="balance-note">бонусных генераций доступно</div>
+                    </div>
+                    <div class="balance-actions">
+                        <button class="btn-primary btn-secondary" id="watchAdBtn">
+                            <span class="btn-icon">🎬</span>
+                            <span class="btn-text">Посмотреть рекламу +5</span>
+                        </button>
+                    </div>
+                    <p class="muted-note" id="bonusModeNote">Бонусы сохраняются локально на этом устройстве.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="section-label">Статус сервиса</div>
+                    <div class="status-list">
+                        <div class="status-row"><span>Режим приложения</span><span class="status-badge" id="statusAppMode">определяем...</span></div>
+                        <div class="status-row"><span>AI</span><span class="status-badge" id="statusAi">проверяем...</span></div>
+                        <div class="status-row"><span>Проверка VK</span><span class="status-badge" id="statusVk">проверяем...</span></div>
+                    </div>
+                    <button class="ghost-btn mt-12" id="refreshHealthBtn">Обновить статус</button>
+                </div>
+
+                <div class="glass-card">
+                    <div class="section-label">Полезно</div>
+                    <div class="tips-list">
+                        <div class="tip-item">💡 Укажите конкретную цель поста: продажа, прогрев, доверие, вовлечение.</div>
+                        <div class="tip-item">🎯 Добавьте цифры и выгоду — так текст выглядит убедительнее.</div>
+                        <div class="tip-item">📣 Призыв к действию в конце повышает вероятность отклика.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav" aria-label="Основная навигация">
+            <button class="nav-btn active" data-tab="studio">
+                <span class="nav-icon">✨</span>
+                <span class="nav-label">Студия</span>
+            </button>
+            <button class="nav-btn" data-tab="templates">
+                <span class="nav-icon">🧩</span>
+                <span class="nav-label">Шаблоны</span>
+            </button>
+            <button class="nav-btn" data-tab="history">
+                <span class="nav-icon">🕘</span>
+                <span class="nav-label">История</span>
+            </button>
+            <button class="nav-btn" data-tab="profile">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Профиль</span>
+            </button>
+        </nav>
     </div>
 
-    <div id="toastMsg" class="toast-msg"></div>
-    <div id="reviewModal" class="modal-overlay">
-        <div class="modal-content"><span class="close-modal" id="closeReviewsModal">&times;</span>
-            <h3>📝 Ваше мнение важно</h3>
-            <div class="star-rating" id="starRating"><span class="star" data-value="1">★</span><span class="star"
-                    data-value="2">★</span><span class="star" data-value="3">★</span><span class="star"
-                    data-value="4">★</span><span class="star" data-value="5">★</span></div>
-            <input type="text" id="reviewName" placeholder="Ваше имя" maxlength="50"
-                style="width:100%; padding:12px; border-radius:40px;">
-            <div class="char-counter" id="reviewNameCounter">0/50</div>
-            <textarea id="reviewText" rows="3" placeholder="Поделитесь впечатлениями..." maxlength="500"
-                style="width:100%; border-radius:24px; padding:12px; resize:none;"></textarea>
-            <div class="char-counter" id="reviewTextCounter">0/500</div>
-            <button id="submitReviewBtn"
-                style="background:#ff7a00; border:none; border-radius:50px; padding:12px; width:100%; font-weight:bold; color:#fff; margin-top:12px;">Отправить</button>
-            <div id="reviewsList" style="margin-top:16px; max-height:180px; overflow-y:auto;"></div>
-        </div>
-    </div>
-    <div id="infoModal" class="modal-overlay">
-        <div class="modal-content"><span class="close-modal" id="closeInfoModal">&times;</span>
-            <h3 id="infoTitle">Информация</h3>
-            <div id="infoMessage" class="legal-text"></div><button id="infoOkBtn"
-                style="background:#ff7a00; border-radius:40px; padding:8px 24px; margin-top:16px;">OK</button>
-        </div>
-    </div>
-    <div id="confirmModal" class="modal-overlay">
-        <div class="modal-content">
-            <h3>Подтверждение</h3>
-            <p id="confirmMessage"></p>
-            <div class="confirm-buttons"><button class="confirm-btn confirm-yes" id="confirmYes">Да</button><button
-                    class="confirm-btn confirm-no" id="confirmNo">Нет</button></div>
-        </div>
-    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="app.js?v=2026-12-11-1" defer></script>
+    <script src="app.js?v=2026-12-11-2" defer></script>
 </body>
-
 </html>
+

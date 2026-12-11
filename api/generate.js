@@ -1,5 +1,5 @@
 import { config } from './_lib/config.js';
-import { generateText } from './_lib/ai.js';
+import { generateText, AiError } from './_lib/ai.js';
 import {
     setCors,
     sendJson,
@@ -19,21 +19,27 @@ export default async function handler(req, res) {
     setCors(req, res);
 
     if (req.method === 'OPTIONS') return sendNoContent(res);
-    if (req.method !== 'POST') return sendError(res, 405, 'Метод не поддерживается');
+    if (req.method !== 'POST') return sendError(res, 405, 'Метод не поддерживается.');
 
     const user = resolveUser(req);
     const ip = getClientIp(req);
-    const limit = checkRateLimit(`generate:${user.userId || ip}`, RATE_LIMIT.requests, RATE_LIMIT.windowMs);
+    const rateKey = `generate:${user.userId || ip}`;
+    const limit = checkRateLimit(rateKey, RATE_LIMIT.requests, RATE_LIMIT.windowMs);
     if (!limit.ok) {
-        return sendError(res, 429, 'Слишком много запросов. Попробуйте позже.', {
+        return sendError(res, 429, 'Слишком много запросов. Подождите немного и попробуйте снова.', {
             'Retry-After': String(limit.retryAfter),
         });
     }
 
-    // Если задан VK_APP_SECRET, генерация доступна только с валидной подписью VK.
+    // Проверка доверия запроса. В fallback-режиме допускаем валидный vk_user_id без подписи,
+    // чтобы пользователь не упирался в вечную ошибку авторизации.
     if (!isTrustedRequest(user, req)) {
-        console.warn('[generate] отклонён запрос без валидной VK-подписи:', user.userId || ip);
-        return sendError(res, 401, 'Не удалось проверить пользователя VK');
+        console.warn('[generate] Запрос отклонён: нет подтверждённого VK-контекста.', {
+            userId: user.userId || null,
+            ip,
+            reason: user.reason,
+        });
+        return sendError(res, 401, 'Не удалось подтвердить пользователя ВК. Откройте приложение из ВКонтакте и попробуйте ещё раз.');
     }
 
     let body = null;
@@ -42,25 +48,27 @@ export default async function handler(req, res) {
     } catch {
         body = null;
     }
-    if (!body || typeof body !== 'object') return sendError(res, 400, 'Некорректное тело запроса');
+    if (!body || typeof body !== 'object') {
+        return sendError(res, 400, 'Некорректный формат запроса.');
+    }
 
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
     const system = typeof body.system === 'string' ? body.system.trim() : '';
 
-    if (!prompt) return sendError(res, 400, 'Промпт пуст');
+    if (!prompt) return sendError(res, 400, 'Введите тему или задачу для генерации.');
     if (prompt.length > config.maxPromptLength) {
-        return sendError(res, 413, `Промпт слишком длинный (макс. ${config.maxPromptLength} символов)`);
+        return sendError(res, 413, `Слишком длинный запрос (максимум ${config.maxPromptLength} символов).`);
     }
     if (system.length > config.maxPromptLength) {
-        return sendError(res, 413, 'Системная инструкция слишком длинная');
+        return sendError(res, 413, 'Системная инструкция слишком длинная.');
     }
 
     if (!config.kodikApiKey) {
-        console.error('[generate] KODIK_API_KEY не задан');
-        return sendError(res, 500, 'AI не настроен на сервере');
+        console.error('[generate] KODIK_API_KEY не настроен.');
+        return sendError(res, 500, 'AI временно не настроен. Добавьте KODIK_API_KEY в настройках сервера.');
     }
 
-    // Серверный учёт бонусов включается только когда есть БД и подтверждённый VK-пользователь.
+    // Серверный учёт бонусов работает только для подтверждённого VK-пользователя.
     const enforceBonus = Boolean(getSupabase() && user.verified && user.userId);
     let charged = false;
     let remainingBonus = null;
@@ -70,10 +78,10 @@ export default async function handler(req, res) {
             remainingBonus = await consumeBonus(user.userId, 1);
         } catch (error) {
             console.error('[generate] consumeBonus failed:', error?.message || error);
-            return sendError(res, 500, 'Не удалось проверить бонусы');
+            return sendError(res, 500, 'Не удалось проверить баланс бонусов. Попробуйте позже.');
         }
         if (remainingBonus === null) {
-            return sendJson(res, 402, { error: 'Нет генераций', bonus: 0 });
+            return sendJson(res, 402, { error: 'Недостаточно бонусов.', bonus: 0 });
         }
         charged = true;
     }
@@ -84,6 +92,13 @@ export default async function handler(req, res) {
     } catch (error) {
         console.error('[generate]', error?.code || '', error?.message || error);
         if (charged) await refundBonus(user.userId, 1);
-        return sendError(res, 502, 'AI временно недоступен. Попробуйте позже.');
+
+        const status = error instanceof AiError ? error.status : 502;
+        const message =
+            error instanceof AiError && error.code === 'AI_NOT_CONFIGURED'
+                ? 'AI временно не настроен. Добавьте KODIK_API_KEY в настройках сервера.'
+                : 'AI временно не ответил. Попробуйте ещё раз через несколько секунд.';
+
+        return sendError(res, status, message);
     }
 }
