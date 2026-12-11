@@ -16,9 +16,9 @@ export const config = {
     models: list(process.env.KODIK_MODELS).length
         ? list(process.env.KODIK_MODELS)
         : ['openai/gpt-4o-mini', 'openai/gpt-4.1-mini', 'deepseek/deepseek-chat'],
-    maxTokens: number(process.env.AI_MAX_TOKENS, 800),
+    maxTokens: number(process.env.AI_MAX_TOKENS, 500),
     temperature: number(process.env.AI_TEMPERATURE, 0.8),
-    timeoutMs: number(process.env.AI_TIMEOUT_MS, 5000),
+    timeoutMs: number(process.env.AI_TIMEOUT_MS, 6500),
     totalBudgetMs: number(process.env.AI_TOTAL_BUDGET_MS, 9000),
 
     vkAppSecret: process.env.VK_APP_SECRET || '',
