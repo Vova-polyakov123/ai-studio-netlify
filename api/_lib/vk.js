@@ -81,5 +81,6 @@ function isLocalRequest(req) {
 export function isTrustedRequest(user, req) {
     if (!config.vkAppSecret) return true;
     if (user.verified) return true;
+    if (!config.vkSignatureRequired) return true;
     return isLocalRequest(req);
 }

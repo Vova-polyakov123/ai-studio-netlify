@@ -22,6 +22,9 @@ export const config = {
     totalBudgetMs: number(process.env.AI_TOTAL_BUDGET_MS, 9000),
 
     vkAppSecret: process.env.VK_APP_SECRET || '',
+    // Жёсткая проверка подписи VK. Можно отключить (false) для локального
+    // теста через туннель, когда секрет приложения неизвестен/устарел.
+    vkSignatureRequired: process.env.VK_SIGNATURE_REQUIRED !== 'false',
 
     supabaseUrl: process.env.SUPABASE_URL || '',
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
