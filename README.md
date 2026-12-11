@@ -114,3 +114,13 @@ netlify.toml               сборка, редиректы и заголовк�
 supabase/schema.sql        таблица и функции бонусов
 scripts/check.mjs          проверка синтаксиса
 ```
+
+## Диспетчер VK (GitHub Pages)
+
+ВК Mini App может передавать launch-параметры в hash (например `#vk_user_id=...&...&sign=...`). Текущий клиент читает параметры и из query, и из hash, но если приложение открывается по старой сборке Netlify, добавлена страница-редиректор `docs/index.html` (GitHub Pages, source `/docs`):
+
+- она берёт параметры из query или hash;
+- переносит их в query;
+- открывает основное приложение на Netlify.
+
+Для работы в ВК укажите в настройках VK Mini App URL `https://vova-polyakov123.github.io/ai-studio-netlify/` (GitHub Pages). Без этого VK по-прежнему откроет Netlify, и параметры в hash не будут прочитаны старой сборкой. При развёртывании новой сборки (Netlify/Vercel) страницы-редиректор не нужен — новый клиент сам читает hash.
